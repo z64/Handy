@@ -1,6 +1,7 @@
 use crate::actions::process_transcription_output;
 use crate::managers::{
     history::{HistoryManager, PaginatedHistory},
+    statistics::{StatisticsManager, StatisticsRunStatus},
     transcription::TranscriptionManager,
 };
 use std::sync::Arc;
@@ -65,6 +66,7 @@ pub async fn retry_history_entry_transcription(
     app: AppHandle,
     history_manager: State<'_, Arc<HistoryManager>>,
     transcription_manager: State<'_, Arc<TranscriptionManager>>,
+    statistics_manager: State<'_, Arc<StatisticsManager>>,
     id: i64,
 ) -> Result<(), String> {
     let entry = history_manager
@@ -73,32 +75,54 @@ pub async fn retry_history_entry_transcription(
         .map_err(|e| e.to_string())?
         .ok_or_else(|| format!("History entry {} not found", id))?;
 
+    let statistics_run = statistics_manager.begin_history_retry(id);
+    statistics_run.set_post_processing_requested(entry.post_process_requested);
+
     let audio_path = history_manager.get_audio_file_path(&entry.file_name);
-    let samples = crate::audio_toolkit::read_wav_samples(&audio_path)
-        .map_err(|e| format!("Failed to load audio: {}", e))?;
+    let samples = match crate::audio_toolkit::read_wav_samples(&audio_path) {
+        Ok(samples) => samples,
+        Err(error) => {
+            statistics_run.finish(StatisticsRunStatus::Failed);
+            return Err(format!("Failed to load audio: {error}"));
+        }
+    };
+    statistics_run.set_audio(samples.len(), 16_000);
 
     if samples.is_empty() {
+        statistics_run.finish(StatisticsRunStatus::Empty);
         return Err("Recording has no audio samples".to_string());
     }
 
     transcription_manager.initiate_model_load();
 
     let tm = Arc::clone(&transcription_manager);
-    let transcription = tauri::async_runtime::spawn_blocking(move || tm.transcribe(samples))
-        .await
-        .map_err(|e| format!("Transcription task panicked: {}", e))?
-        .map_err(|e| e.to_string())?;
+    let run_for_transcription = statistics_run.clone();
+    let transcription = tauri::async_runtime::spawn_blocking(move || {
+        tm.transcribe_tracked(samples, run_for_transcription)
+    })
+    .await
+    .map_err(|error| {
+        statistics_run.finish(StatisticsRunStatus::Failed);
+        format!("Transcription task panicked: {error}")
+    })?
+    .map_err(|error| {
+        statistics_run.finish(StatisticsRunStatus::Failed);
+        error.to_string()
+    })?;
 
-    if transcription.is_empty() {
+    if transcription.text.trim().is_empty() {
+        statistics_run.finish(StatisticsRunStatus::Empty);
         return Err("Recording contains no speech".to_string());
     }
 
+    let _pending_attempt = transcription.attempt;
     let processed =
-        process_transcription_output(&app, &transcription, entry.post_process_requested).await;
+        process_transcription_output(&app, &transcription.text, entry.post_process_requested).await;
+    statistics_run.finish(StatisticsRunStatus::Success);
     history_manager
         .update_transcription(
             id,
-            transcription,
+            transcription.text,
             processed.post_processed_text,
             processed.post_process_prompt,
         )

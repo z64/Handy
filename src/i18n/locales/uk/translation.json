@@ -15,6 +15,7 @@
     "advanced": "Розширені",
     "postProcessing": "Постобробка",
     "history": "Історія",
+    "statistics": "Статистика",
     "debug": "Дебаг",
     "about": "Інфо"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Не вдалося перетранскрибувати. Будь ласка, спробуйте ще раз.",
       "transcribing": "Транскрибування...",
       "transcriptionFailed": "Транскрипція не вдалася. Ви можете перетранскрибувати за допомогою іконки повтору."
+    },
+    "statistics": {
+      "title": "Статистика",
+      "description": "Переглядайте обсяг і швидкодію транскрипції за різні періоди.",
+      "controls": {
+        "title": "Діапазон дат"
+      },
+      "range": {
+        "label": "Діапазон дат",
+        "selected": "Показано: {{range}}",
+        "options": {
+          "today": "Сьогодні",
+          "sevenDays": "Останні 7 днів",
+          "thirtyDays": "Останні 30 днів",
+          "allTime": "За весь час"
+        }
+      },
+      "summary": {
+        "title": "Підсумок"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Транскрипції",
+          "description": "Завершені транскрипції з текстом"
+        },
+        "words": {
+          "title": "Обсяг слів",
+          "average": "У середньому {{value}} слів на транскрипцію"
+        },
+        "audio": {
+          "title": "Обсяг аудіо",
+          "average": "У середньому {{value}} на транскрипцію"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Мінімум",
+        "average": "Середнє",
+        "maximum": "Максимум",
+        "samples": "На основі {{formattedCount}} зразків",
+        "unavailable": "Немає вимірювань"
+      },
+      "units": {
+        "words": "слів",
+        "milliseconds": "{{value}} мс",
+        "seconds": "{{value}} с",
+        "secondsLong": "{{seconds}} с",
+        "minutesSeconds": "{{minutes}} хв {{seconds}} с",
+        "hoursMinutes": "{{hours}} год {{minutes}} хв",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Завантаження статистики",
+          "description": "Підготовка підсумку для вибраного діапазону..."
+        },
+        "empty": {
+          "title": "У цьому діапазоні немає даних",
+          "description": "Виберіть інший діапазон дат або почніть транскрибувати, щоб побачити статистику використання."
+        },
+        "error": {
+          "description": "Не вдалося завантажити статистику. Історія транскрипцій не постраждала.",
+          "retry": "Спробувати ще раз"
+        }
+      },
+      "reset": {
+        "title": "Очистити статистику",
+        "description": "Назавжди видалити підсумки використання та показники швидкодії.",
+        "historyUnaffected": "Історія транскрипцій і записи залишаться без змін.",
+        "action": "Очистити статистику",
+        "accessibleAction": "Відкрити підтвердження очищення статистики",
+        "dialog": {
+          "title": "Очистити всю статистику?",
+          "description": "Ця дія стосується лише статистики, а не історії транскрипцій.",
+          "warning": "Підсумки використання та показники швидкодії буде назавжди видалено. Записи історії та аудіозаписи не видалятимуться.",
+          "cancel": "Скасувати",
+          "confirm": "Очистити статистику"
+        }
+      }
     },
     "debug": {
       "title": "Дебаг",

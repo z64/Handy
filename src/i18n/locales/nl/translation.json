@@ -15,6 +15,7 @@
     "advanced": "Geavanceerd",
     "postProcessing": "Naverwerking",
     "history": "Geschiedenis",
+    "statistics": "Statistieken",
     "debug": "Probleemoplossing",
     "about": "Over Handy"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Opnieuw transcriberen mislukt. Probeer het opnieuw.",
       "transcribing": "Transcriberen...",
       "transcriptionFailed": "Transcriptie mislukt. Je kunt het opnieuw proberen via het herlaad-pictogram."
+    },
+    "statistics": {
+      "title": "Statistieken",
+      "description": "Bekijk het transcriptievolume en de prestaties door de tijd heen.",
+      "controls": {
+        "title": "Datumbereik"
+      },
+      "range": {
+        "label": "Datumbereik",
+        "selected": "Weergave: {{range}}",
+        "options": {
+          "today": "Vandaag",
+          "sevenDays": "Afgelopen 7 dagen",
+          "thirtyDays": "Afgelopen 30 dagen",
+          "allTime": "Altijd"
+        }
+      },
+      "summary": {
+        "title": "Samenvatting"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transcripties",
+          "description": "Voltooide transcripties met tekst"
+        },
+        "words": {
+          "title": "Aantal woorden",
+          "average": "Gemiddeld {{value}} woorden per transcriptie"
+        },
+        "audio": {
+          "title": "Audiovolume",
+          "average": "Gemiddeld {{value}} per transcriptie"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimum",
+        "average": "Gemiddelde",
+        "maximum": "Maximum",
+        "samples": "Gebaseerd op {{formattedCount}} metingen",
+        "unavailable": "Geen meting beschikbaar"
+      },
+      "units": {
+        "words": "woorden",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} sec",
+        "secondsLong": "{{seconds}} sec",
+        "minutesSeconds": "{{minutes}} min {{seconds}} sec",
+        "hoursMinutes": "{{hours}} uur {{minutes}} min",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Statistieken laden",
+          "description": "De samenvatting voor het geselecteerde bereik voorbereiden..."
+        },
+        "empty": {
+          "title": "Geen gegevens in dit bereik",
+          "description": "Kies een ander datumbereik of begin met transcriberen om hier gebruiksstatistieken te zien."
+        },
+        "error": {
+          "description": "Statistieken konden niet worden geladen. Je transcriptiegeschiedenis blijft ongewijzigd.",
+          "retry": "Opnieuw proberen"
+        }
+      },
+      "reset": {
+        "title": "Statistieken wissen",
+        "description": "Verwijder gebruikstotalen en prestatiemetingen permanent.",
+        "historyUnaffected": "Transcriptiegeschiedenis en opnames blijven ongewijzigd.",
+        "action": "Statistieken wissen",
+        "accessibleAction": "Bevestiging voor wissen van statistieken openen",
+        "dialog": {
+          "title": "Alle statistieken wissen?",
+          "description": "Deze actie betreft alleen statistieken, niet de transcriptiegeschiedenis.",
+          "warning": "Gebruikstotalen en prestatiemetingen worden permanent verwijderd. Geschiedenisitems en opnames worden niet verwijderd.",
+          "cancel": "Annuleren",
+          "confirm": "Statistieken wissen"
+        }
+      }
     },
     "debug": {
       "title": "Probleemoplossing",

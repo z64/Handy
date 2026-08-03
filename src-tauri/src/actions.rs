@@ -2,11 +2,12 @@
 use crate::apple_intelligence;
 use crate::audio_feedback::{play_feedback_sound, play_feedback_sound_blocking, SoundType};
 use crate::audio_toolkit::{is_microphone_access_denied, is_no_input_device_error, VadPolicy};
-use crate::managers::audio::AudioRecordingManager;
+use crate::managers::audio::{AudioRecordingManager, StopRecordingResult};
 use crate::managers::history::HistoryManager;
 use crate::managers::model::ModelManager;
-use crate::managers::transcription::StreamWorkKind;
+use crate::managers::statistics::{StatisticsManager, StatisticsRunStatus};
 use crate::managers::transcription::TranscriptionManager;
+use crate::managers::transcription::{StreamFinalization, StreamWorkKind};
 use crate::settings::{get_settings, AppSettings, OverlayStyle, APPLE_INTELLIGENCE_PROVIDER_ID};
 use crate::shortcut;
 use crate::tray::{change_tray_icon, TrayIconState};
@@ -469,6 +470,8 @@ impl ShortcutAction for TranscribeAction {
         // Load model in the background
         let tm = app.state::<Arc<TranscriptionManager>>();
         let rm = app.state::<Arc<AudioRecordingManager>>();
+        let statistics = app.state::<Arc<StatisticsManager>>();
+        let statistics_run = statistics.begin_normal_run(binding_id);
 
         // Load ASR model and VAD model in parallel
         let kickoff_started = Instant::now();
@@ -510,7 +513,7 @@ impl ShortcutAction for TranscribeAction {
             VadPolicy::Offline
         };
         if model_supports_streaming {
-            tm.start_stream();
+            tm.start_stream(statistics_run.clone());
         }
         let plan_elapsed = plan_started.elapsed();
 
@@ -585,6 +588,7 @@ impl ShortcutAction for TranscribeAction {
             // Starting failed (for example due to blocked microphone permissions).
             // Revert UI state so we don't stay stuck in the recording overlay.
             tm.cancel_stream();
+            statistics_run.finish(StatisticsRunStatus::Failed);
             utils::hide_recording_overlay(app);
             change_tray_icon(app, TrayIconState::Idle);
             if let Some(err) = recording_error {
@@ -612,16 +616,23 @@ impl ShortcutAction for TranscribeAction {
     }
 
     fn stop(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
+        let stop_time = Instant::now();
+
         // Unregister the cancel shortcut when transcription stops
         shortcut::unregister_cancel_shortcut(app);
 
-        let stop_time = Instant::now();
         debug!("TranscribeAction::stop called for binding: {}", binding_id);
 
         let ah = app.clone();
         let rm = Arc::clone(&app.state::<Arc<AudioRecordingManager>>());
         let tm = Arc::clone(&app.state::<Arc<TranscriptionManager>>());
         let hm = Arc::clone(&app.state::<Arc<HistoryManager>>());
+        let statistics = Arc::clone(&app.state::<Arc<StatisticsManager>>());
+        let Some(statistics_run) = statistics.get_normal_run(binding_id) else {
+            warn!("Ignoring transcription stop without a statistics run for binding: {binding_id}");
+            return;
+        };
+        statistics_run.mark_input_stopped(stop_time, self.post_process);
 
         change_tray_icon(app, TrayIconState::Transcribing);
         // Stop should give immediate visual feedback. Live streaming can keep
@@ -656,206 +667,262 @@ impl ShortcutAction for TranscribeAction {
             );
 
             let stop_recording_time = Instant::now();
-            if let Some(samples) = rm.stop_recording(&binding_id, cancel_generation) {
-                debug!(
-                    "Recording stopped and samples retrieved in {:?}, sample count: {}",
+            match rm.stop_recording(&binding_id, cancel_generation) {
+                StopRecordingResult::Captured {
+                    inference_samples: samples,
+                    captured_sample_count,
+                    sample_rate,
+                } => {
+                    statistics_run.set_audio(captured_sample_count, sample_rate);
+                    debug!(
+                    "Recording stopped and samples retrieved in {:?}, captured sample count: {}",
                     stop_recording_time.elapsed(),
-                    samples.len()
+                    captured_sample_count
                 );
 
-                if rm.was_cancelled_since(cancel_generation) {
-                    debug!("Transcription operation cancelled after recording stop");
-                    tm.cancel_stream();
-                    utils::hide_recording_overlay(&ah);
-                    change_tray_icon(&ah, TrayIconState::Idle);
-                    return;
-                }
-
-                if samples.is_empty() {
-                    debug!("Recording produced no audio samples; skipping persistence");
-                    // Tear down any streaming worker so its channel doesn't leak
-                    // and block the next start_stream.
-                    tm.cancel_stream();
-                    utils::hide_recording_overlay(&ah);
-                    change_tray_icon(&ah, TrayIconState::Idle);
-                } else {
-                    // Save WAV concurrently with transcription
-                    let sample_count = samples.len();
-                    let file_name = format!("handy-{}.wav", chrono::Utc::now().timestamp());
-                    let wav_path = hm.recordings_dir().join(&file_name);
-                    let wav_path_for_verify = wav_path.clone();
-                    let samples_for_wav = samples.clone();
-                    let wav_handle = tauri::async_runtime::spawn_blocking(move || {
-                        crate::audio_toolkit::save_wav_file(&wav_path, &samples_for_wav)
-                    });
-
-                    // Transcribe concurrently with WAV save. If a live stream was
-                    // running, finalize it and use its text (all audio was already
-                    // fed to the stream); otherwise batch-transcribe the samples.
-                    let transcription_time = Instant::now();
-                    let transcription_result = match tm.finalize_stream() {
-                        // A finalized stream with usable text wins. An empty result
-                        // (no active stream, produced nothing, or a finalize error
-                        // after the engine was returned) falls back to a full batch
-                        // transcription of the same audio. A finalize timeout is
-                        // surfaced instead — the worker may still hold the engine,
-                        // so a batch fallback would contend with it.
-                        Ok(Some(text)) if !text.trim().is_empty() => Ok(text),
-                        Ok(_) => tm.transcribe(samples),
-                        Err(err) => Err(err),
-                    };
-
-                    // Await WAV save and verify
-                    let wav_saved = match wav_handle.await {
-                        Ok(Ok(())) => {
-                            match crate::audio_toolkit::verify_wav_file(
-                                &wav_path_for_verify,
-                                sample_count,
-                            ) {
-                                Ok(()) => true,
-                                Err(e) => {
-                                    error!("WAV verification failed: {}", e);
-                                    false
-                                }
-                            }
-                        }
-                        Ok(Err(e)) => {
-                            error!("Failed to save WAV file: {}", e);
-                            false
-                        }
-                        Err(e) => {
-                            error!("WAV save task panicked: {}", e);
-                            false
-                        }
-                    };
-
                     if rm.was_cancelled_since(cancel_generation) {
-                        debug!("Transcription operation cancelled before output handling");
+                        debug!("Transcription operation cancelled after recording stop");
+                        tm.cancel_stream();
+                        statistics_run.finish(StatisticsRunStatus::Cancelled);
                         utils::hide_recording_overlay(&ah);
                         change_tray_icon(&ah, TrayIconState::Idle);
                         return;
                     }
 
-                    match transcription_result {
-                        Ok(transcription) => {
-                            debug!(
-                                "Transcription completed in {:?}: '{}'",
-                                transcription_time.elapsed(),
-                                transcription
-                            );
+                    if samples.is_empty() {
+                        debug!("Recording produced no audio samples; skipping persistence");
+                        // Tear down any streaming worker so its channel doesn't leak
+                        // and block the next start_stream.
+                        tm.cancel_stream();
+                        statistics_run.finish(StatisticsRunStatus::Empty);
+                        utils::hide_recording_overlay(&ah);
+                        change_tray_icon(&ah, TrayIconState::Idle);
+                    } else {
+                        // Save WAV concurrently with transcription
+                        let sample_count = samples.len();
+                        let file_name = format!("handy-{}.wav", chrono::Utc::now().timestamp());
+                        let wav_path = hm.recordings_dir().join(&file_name);
+                        let wav_path_for_verify = wav_path.clone();
+                        let samples_for_wav = samples.clone();
+                        let wav_handle = tauri::async_runtime::spawn_blocking(move || {
+                            crate::audio_toolkit::save_wav_file(&wav_path, &samples_for_wav)
+                        });
 
-                            if post_process {
-                                if use_streaming_overlay {
-                                    tm.emit_stream_working(StreamWorkKind::Polishing);
-                                } else {
-                                    show_processing_overlay(&ah);
-                                }
+                        // Transcribe concurrently with WAV save. If a live stream was
+                        // running, finalize it and use its text (all audio was already
+                        // fed to the stream); otherwise batch-transcribe the samples.
+                        let transcription_time = Instant::now();
+                        let transcription_result = match tm.finalize_stream() {
+                            // A finalized stream with usable text wins. An empty result
+                            // (no active stream, produced nothing, or a finalize error
+                            // after the engine was returned) falls back to a full batch
+                            // transcription of the same audio. A finalize timeout is
+                            // surfaced instead — the worker may still hold the engine,
+                            // so a batch fallback would contend with it.
+                            StreamFinalization::Completed(output)
+                                if !output.text.trim().is_empty() =>
+                            {
+                                Ok(output)
                             }
-                            let Some(processed) = complete_unless_cancelled(
-                                process_transcription_output(&ah, &transcription, post_process),
-                                || rm.was_cancelled_since(cancel_generation),
-                            )
-                            .await
-                            else {
-                                debug!("Transcription operation cancelled during output handling");
-                                utils::hide_recording_overlay(&ah);
-                                change_tray_icon(&ah, TrayIconState::Idle);
-                                return;
-                            };
-
-                            if rm.was_cancelled_since(cancel_generation) {
-                                debug!("Transcription operation cancelled before paste");
-                                utils::hide_recording_overlay(&ah);
-                                change_tray_icon(&ah, TrayIconState::Idle);
-                                return;
+                            StreamFinalization::Completed(_) | StreamFinalization::NeverStarted => {
+                                tm.transcribe_tracked(samples, statistics_run.clone())
                             }
+                            StreamFinalization::Failed(error) => {
+                                warn!("Streaming transcription failed, falling back to batch: {error}");
+                                tm.transcribe_tracked(samples, statistics_run.clone())
+                            }
+                            StreamFinalization::Timeout(error) => Err(anyhow::anyhow!(error)),
+                        };
 
-                            // Save to history if WAV was saved
-                            if wav_saved {
-                                if let Err(err) = hm.save_entry(
-                                    file_name,
-                                    transcription,
-                                    post_process,
-                                    processed.post_processed_text.clone(),
-                                    processed.post_process_prompt.clone(),
+                        // Await WAV save and verify
+                        let wav_saved = match wav_handle.await {
+                            Ok(Ok(())) => {
+                                match crate::audio_toolkit::verify_wav_file(
+                                    &wav_path_for_verify,
+                                    sample_count,
                                 ) {
-                                    error!("Failed to save history entry: {}", err);
+                                    Ok(()) => true,
+                                    Err(e) => {
+                                        error!("WAV verification failed: {}", e);
+                                        false
+                                    }
                                 }
                             }
-
-                            if processed.final_text.is_empty() {
-                                utils::hide_recording_overlay(&ah);
-                                change_tray_icon(&ah, TrayIconState::Idle);
-                            } else {
-                                let ah_clone = ah.clone();
-                                let paste_time = Instant::now();
-                                let final_text = processed.final_text;
-                                let rm_for_paste = Arc::clone(&rm);
-                                ah.run_on_main_thread(move || {
-                                    if rm_for_paste.was_cancelled_since(cancel_generation) {
-                                        debug!("Transcription operation cancelled before paste");
-                                        utils::hide_recording_overlay(&ah_clone);
-                                        change_tray_icon(&ah_clone, TrayIconState::Idle);
-                                        return;
-                                    }
-
-                                    match utils::paste(final_text, ah_clone.clone()) {
-                                        Ok(()) => debug!(
-                                            "Text pasted successfully in {:?}",
-                                            paste_time.elapsed()
-                                        ),
-                                        Err(e) => {
-                                            error!("Failed to paste transcription: {}", e);
-                                            let _ = ah_clone.emit("paste-error", ());
-                                        }
-                                    }
-                                    utils::hide_recording_overlay(&ah_clone);
-                                    change_tray_icon(&ah_clone, TrayIconState::Idle);
-                                })
-                                .unwrap_or_else(|e| {
-                                    error!("Failed to run paste on main thread: {:?}", e);
-                                    utils::hide_recording_overlay(&ah);
-                                    change_tray_icon(&ah, TrayIconState::Idle);
-                                });
+                            Ok(Err(e)) => {
+                                error!("Failed to save WAV file: {}", e);
+                                false
                             }
-                        }
-                        Err(err) => {
-                            if rm.was_cancelled_since(cancel_generation) {
-                                debug!(
-                                    "Transcription operation cancelled after transcription error"
-                                );
-                                utils::hide_recording_overlay(&ah);
-                                change_tray_icon(&ah, TrayIconState::Idle);
-                                return;
+                            Err(e) => {
+                                error!("WAV save task panicked: {}", e);
+                                false
                             }
+                        };
 
-                            error!("Transcription failed: {}", err);
-                            // Surface the failure to the UI (toast). The full
-                            // message is also in handy.log via the line above.
-                            let _ = ah.emit("transcription-error", err.to_string());
-                            // Save entry with empty text so user can retry
-                            if wav_saved {
-                                if let Err(save_err) = hm.save_entry(
-                                    file_name,
-                                    String::new(),
-                                    post_process,
-                                    None,
-                                    None,
-                                ) {
-                                    error!("Failed to save failed history entry: {}", save_err);
-                                }
-                            }
+                        if rm.was_cancelled_since(cancel_generation) {
+                            debug!("Transcription operation cancelled before output handling");
+                            statistics_run.finish(StatisticsRunStatus::Cancelled);
                             utils::hide_recording_overlay(&ah);
                             change_tray_icon(&ah, TrayIconState::Idle);
+                            return;
+                        }
+
+                        match transcription_result {
+                            Ok(tracked) => {
+                                let pending_attempt = tracked.attempt;
+                                let transcription = tracked.text;
+                                debug!(
+                                    "Transcription completed in {:?}: '{}'",
+                                    transcription_time.elapsed(),
+                                    transcription
+                                );
+
+                                if post_process {
+                                    if use_streaming_overlay {
+                                        tm.emit_stream_working(StreamWorkKind::Polishing);
+                                    } else {
+                                        show_processing_overlay(&ah);
+                                    }
+                                }
+                                let Some(processed) = complete_unless_cancelled(
+                                    process_transcription_output(&ah, &transcription, post_process),
+                                    || rm.was_cancelled_since(cancel_generation),
+                                )
+                                .await
+                                else {
+                                    debug!(
+                                        "Transcription operation cancelled during output handling"
+                                    );
+                                    statistics_run.finish(StatisticsRunStatus::Cancelled);
+                                    utils::hide_recording_overlay(&ah);
+                                    change_tray_icon(&ah, TrayIconState::Idle);
+                                    return;
+                                };
+                                if post_process {
+                                    pending_attempt.complete_post_processing();
+                                }
+
+                                if rm.was_cancelled_since(cancel_generation) {
+                                    debug!("Transcription operation cancelled before paste");
+                                    statistics_run.finish(StatisticsRunStatus::Cancelled);
+                                    utils::hide_recording_overlay(&ah);
+                                    change_tray_icon(&ah, TrayIconState::Idle);
+                                    return;
+                                }
+
+                                // Save to history if WAV was saved
+                                if wav_saved {
+                                    if let Err(err) = hm.save_entry(
+                                        file_name,
+                                        transcription,
+                                        post_process,
+                                        processed.post_processed_text.clone(),
+                                        processed.post_process_prompt.clone(),
+                                    ) {
+                                        error!("Failed to save history entry: {}", err);
+                                    }
+                                }
+
+                                if processed.final_text.trim().is_empty() {
+                                    statistics_run.finish(StatisticsRunStatus::Success);
+                                    utils::hide_recording_overlay(&ah);
+                                    change_tray_icon(&ah, TrayIconState::Idle);
+                                } else {
+                                    let ah_clone = ah.clone();
+                                    let paste_time = Instant::now();
+                                    let final_text = processed.final_text;
+                                    let rm_for_paste = Arc::clone(&rm);
+                                    let statistics_run_for_paste = statistics_run.clone();
+                                    ah.run_on_main_thread(move || {
+                                        if rm_for_paste.was_cancelled_since(cancel_generation) {
+                                            debug!(
+                                                "Transcription operation cancelled before paste"
+                                            );
+                                            statistics_run_for_paste
+                                                .finish(StatisticsRunStatus::Cancelled);
+                                            utils::hide_recording_overlay(&ah_clone);
+                                            change_tray_icon(&ah_clone, TrayIconState::Idle);
+                                            return;
+                                        }
+
+                                        match utils::paste(final_text, ah_clone.clone()) {
+                                            Ok(()) => debug!(
+                                                "Text pasted successfully in {:?}",
+                                                paste_time.elapsed()
+                                            ),
+                                            Err(e) => {
+                                                error!("Failed to paste transcription: {}", e);
+                                                let _ = ah_clone.emit("paste-error", ());
+                                            }
+                                        }
+                                        statistics_run_for_paste
+                                            .finish(StatisticsRunStatus::Success);
+                                        utils::hide_recording_overlay(&ah_clone);
+                                        change_tray_icon(&ah_clone, TrayIconState::Idle);
+                                    })
+                                    .unwrap_or_else(|e| {
+                                        error!("Failed to run paste on main thread: {:?}", e);
+                                        statistics_run.finish(StatisticsRunStatus::Success);
+                                        utils::hide_recording_overlay(&ah);
+                                        change_tray_icon(&ah, TrayIconState::Idle);
+                                    });
+                                }
+                            }
+                            Err(err) => {
+                                if rm.was_cancelled_since(cancel_generation) {
+                                    debug!(
+                                    "Transcription operation cancelled after transcription error"
+                                );
+                                    statistics_run.finish(StatisticsRunStatus::Cancelled);
+                                    utils::hide_recording_overlay(&ah);
+                                    change_tray_icon(&ah, TrayIconState::Idle);
+                                    return;
+                                }
+
+                                error!("Transcription failed: {}", err);
+                                statistics_run.finish(StatisticsRunStatus::Failed);
+                                // Surface the failure to the UI (toast). The full
+                                // message is also in handy.log via the line above.
+                                let _ = ah.emit("transcription-error", err.to_string());
+                                // Save entry with empty text so user can retry
+                                if wav_saved {
+                                    if let Err(save_err) = hm.save_entry(
+                                        file_name,
+                                        String::new(),
+                                        post_process,
+                                        None,
+                                        None,
+                                    ) {
+                                        error!("Failed to save failed history entry: {}", save_err);
+                                    }
+                                }
+                                utils::hide_recording_overlay(&ah);
+                                change_tray_icon(&ah, TrayIconState::Idle);
+                            }
                         }
                     }
                 }
-            } else {
-                debug!("No samples retrieved from recording stop");
-                // Tear down any streaming worker so its channel doesn't leak.
-                tm.cancel_stream();
-                utils::hide_recording_overlay(&ah);
-                change_tray_icon(&ah, TrayIconState::Idle);
+                StopRecordingResult::Cancelled => {
+                    debug!("Recording stop was cancelled");
+                    // Tear down any streaming worker so its channel doesn't leak.
+                    tm.cancel_stream();
+                    statistics_run.finish(StatisticsRunStatus::Cancelled);
+                    utils::hide_recording_overlay(&ah);
+                    change_tray_icon(&ah, TrayIconState::Idle);
+                }
+                StopRecordingResult::NotActive => {
+                    debug!("Recording was not active at stop");
+                    tm.cancel_stream();
+                    statistics_run.finish(StatisticsRunStatus::Cancelled);
+                    utils::hide_recording_overlay(&ah);
+                    change_tray_icon(&ah, TrayIconState::Idle);
+                }
+                StopRecordingResult::Failed(error) => {
+                    error!("Failed to stop recording: {error}");
+                    tm.cancel_stream();
+                    statistics_run.finish(StatisticsRunStatus::Failed);
+                    utils::hide_recording_overlay(&ah);
+                    change_tray_icon(&ah, TrayIconState::Idle);
+                }
             }
         });
 

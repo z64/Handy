@@ -15,6 +15,7 @@
     "advanced": "Avanceret",
     "postProcessing": "Efterbehandling",
     "history": "Historik",
+    "statistics": "Statistik",
     "debug": "Fejlfinding",
     "about": "Om"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Kunne ikke transskribere igen. Prøv igen.",
       "transcribing": "Transskriberer...",
       "transcriptionFailed": "Transskription mislykkedes. Du kan transskribere igen ved hjælp af genforsøgsikonet."
+    },
+    "statistics": {
+      "title": "Statistik",
+      "description": "Se transskriptionsmængde og ydeevne over tid.",
+      "controls": {
+        "title": "Datointerval"
+      },
+      "range": {
+        "label": "Datointerval",
+        "selected": "Viser {{range}}",
+        "options": {
+          "today": "I dag",
+          "sevenDays": "Seneste 7 dage",
+          "thirtyDays": "Seneste 30 dage",
+          "allTime": "Hele perioden"
+        }
+      },
+      "summary": {
+        "title": "Oversigt"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transskriptioner",
+          "description": "Fuldførte transskriptioner med tekst"
+        },
+        "words": {
+          "title": "Ordmængde",
+          "average": "I gennemsnit {{value}} ord pr. transskription"
+        },
+        "audio": {
+          "title": "Lydmængde",
+          "average": "I gennemsnit {{value}} pr. transskription"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimum",
+        "average": "Gennemsnit",
+        "maximum": "Maksimum",
+        "samples": "Baseret på {{formattedCount}} målinger",
+        "unavailable": "Ingen måling tilgængelig"
+      },
+      "units": {
+        "words": "ord",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} sek.",
+        "secondsLong": "{{seconds}} sek.",
+        "minutesSeconds": "{{minutes}} min. {{seconds}} sek.",
+        "hoursMinutes": "{{hours}} t. {{minutes}} min.",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Indlæser statistik",
+          "description": "Forbereder oversigten for det valgte interval..."
+        },
+        "empty": {
+          "title": "Ingen data i dette interval",
+          "description": "Vælg et andet datointerval, eller begynd at transskribere for at se brugsstatistik her."
+        },
+        "error": {
+          "description": "Statistikken kunne ikke indlæses. Din transskriptionshistorik er ikke påvirket.",
+          "retry": "Prøv igen"
+        }
+      },
+      "reset": {
+        "title": "Ryd statistik",
+        "description": "Fjern brugstal og ydelsesmålinger permanent.",
+        "historyUnaffected": "Transskriptionshistorik og optagelser forbliver uændrede.",
+        "action": "Ryd statistik",
+        "accessibleAction": "Åbn bekræftelse af rydning af statistik",
+        "dialog": {
+          "title": "Ryd al statistik?",
+          "description": "Denne handling vedrører kun statistik, ikke transskriptionshistorik.",
+          "warning": "Brugstal og ydelsesmålinger fjernes permanent. Historikposter og optagelser slettes ikke.",
+          "cancel": "Annuller",
+          "confirm": "Ryd statistik"
+        }
+      }
     },
     "debug": {
       "title": "Fejlfinding",

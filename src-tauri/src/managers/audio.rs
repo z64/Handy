@@ -232,6 +232,24 @@ fn restore_mute(prev_muted: Option<bool>) {
 
 const WHISPER_SAMPLE_RATE: usize = 16000;
 
+pub enum StopRecordingResult {
+    Captured {
+        inference_samples: Vec<f32>,
+        captured_sample_count: usize,
+        sample_rate: u32,
+    },
+    Cancelled,
+    NotActive,
+    Failed(String),
+}
+
+fn pad_short_audio(mut samples: Vec<f32>) -> Vec<f32> {
+    if !samples.is_empty() && samples.len() < WHISPER_SAMPLE_RATE {
+        samples.resize(WHISPER_SAMPLE_RATE * 5 / 4, 0.0);
+    }
+    samples
+}
+
 /* ──────────────────────────────────────────────────────────────── */
 
 #[derive(Clone, Debug)]
@@ -239,6 +257,21 @@ pub enum RecordingState {
     Idle,
     Recording { binding_id: String },
     Stopping,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn short_audio_padding_preserves_the_captured_count() {
+        let samples = vec![0.25; 400];
+        let captured_sample_count = samples.len();
+        let padded = pad_short_audio(samples);
+
+        assert_eq!(captured_sample_count, 400);
+        assert_eq!(padded.len(), WHISPER_SAMPLE_RATE * 5 / 4);
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -694,7 +727,7 @@ impl AudioRecordingManager {
         self.cancel_generation.load(Ordering::Acquire) != generation
     }
 
-    pub fn stop_recording(&self, binding_id: &str, cancel_generation: u64) -> Option<Vec<f32>> {
+    pub fn stop_recording(&self, binding_id: &str, cancel_generation: u64) -> StopRecordingResult {
         let mut state = self.state.lock().unwrap();
 
         match *state {
@@ -728,15 +761,15 @@ impl AudioRecordingManager {
 
                 let samples = if let Some(rec) = self.recorder.lock().unwrap().as_ref() {
                     match rec.stop() {
-                        Ok(buf) => buf,
+                        Ok(buf) => Ok(buf),
                         Err(e) => {
                             error!("stop() failed: {e}");
-                            Vec::new()
+                            Err(e.to_string())
                         }
                     }
                 } else {
                     error!("Recorder not available");
-                    Vec::new()
+                    Err("Recorder not available".to_string())
                 };
 
                 *self.is_recording.lock().unwrap() = false;
@@ -753,21 +786,22 @@ impl AudioRecordingManager {
 
                 if self.was_cancelled_since(cancel_generation) {
                     debug!("Recording stop cancelled; discarding captured samples");
-                    return None;
+                    return StopRecordingResult::Cancelled;
                 }
 
-                // Pad if very short
-                let s_len = samples.len();
-                // debug!("Got {} samples", s_len);
-                if s_len < WHISPER_SAMPLE_RATE && s_len > 0 {
-                    let mut padded = samples;
-                    padded.resize(WHISPER_SAMPLE_RATE * 5 / 4, 0.0);
-                    Some(padded)
-                } else {
-                    Some(samples)
+                let samples = match samples {
+                    Ok(samples) => samples,
+                    Err(error) => return StopRecordingResult::Failed(error),
+                };
+
+                let captured_sample_count = samples.len();
+                StopRecordingResult::Captured {
+                    inference_samples: pad_short_audio(samples),
+                    captured_sample_count,
+                    sample_rate: WHISPER_SAMPLE_RATE as u32,
                 }
             }
-            _ => None,
+            _ => StopRecordingResult::NotActive,
         }
     }
     pub fn is_recording(&self) -> bool {

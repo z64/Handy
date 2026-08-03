@@ -15,6 +15,7 @@
     "advanced": "ऐडवांस",
     "postProcessing": "पोस्ट प्रोसेस",
     "history": "इतिहास",
+    "statistics": "आंकड़े",
     "debug": "डिबग",
     "about": "के बारे में"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "फिर से ट्रांसक्राइब नहीं किया जा सका. कृपया फिर से कोशिश करें.",
       "transcribing": "ट्रांसक्राइब हो रहा है...",
       "transcriptionFailed": "ट्रांसक्रिप्शन नहीं हो सका. आप रीट्राई आइकन से फिर से ट्रांसक्राइब कर सकते हैं."
+    },
+    "statistics": {
+      "title": "आंकड़े",
+      "description": "समय के साथ ट्रांसक्रिप्शन की मात्रा और परफ़ॉर्मेंस देखें.",
+      "controls": {
+        "title": "तारीख की अवधि"
+      },
+      "range": {
+        "label": "तारीख की अवधि",
+        "selected": "{{range}} दिखाया जा रहा है",
+        "options": {
+          "today": "आज",
+          "sevenDays": "पिछले 7 दिन",
+          "thirtyDays": "पिछले 30 दिन",
+          "allTime": "पूरी अवधि"
+        }
+      },
+      "summary": {
+        "title": "सारांश"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "ट्रांसक्रिप्शन",
+          "description": "टेक्स्ट वाले पूरे हुए ट्रांसक्रिप्शन"
+        },
+        "words": {
+          "title": "शब्दों की मात्रा",
+          "average": "औसतन {{value}} शब्द प्रति ट्रांसक्रिप्शन"
+        },
+        "audio": {
+          "title": "ऑडियो की मात्रा",
+          "average": "औसतन {{value}} प्रति ट्रांसक्रिप्शन"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "न्यूनतम",
+        "average": "औसत",
+        "maximum": "अधिकतम",
+        "samples": "{{formattedCount}} नमूनों पर आधारित",
+        "unavailable": "कोई माप उपलब्ध नहीं है"
+      },
+      "units": {
+        "words": "शब्द",
+        "milliseconds": "{{value}} मि.से.",
+        "seconds": "{{value}} सेकंड",
+        "secondsLong": "{{seconds}} सेकंड",
+        "minutesSeconds": "{{minutes}} मिनट {{seconds}} सेकंड",
+        "hoursMinutes": "{{hours}} घंटे {{minutes}} मिनट",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "आंकड़े लोड हो रहे हैं",
+          "description": "चुनी गई अवधि का सारांश तैयार हो रहा है..."
+        },
+        "empty": {
+          "title": "इस अवधि में कोई डेटा नहीं है",
+          "description": "यहां उपयोग के आंकड़े देखने के लिए कोई दूसरी अवधि चुनें या ट्रांसक्राइब करना शुरू करें."
+        },
+        "error": {
+          "description": "आंकड़े लोड नहीं हो सके. आपके ट्रांसक्रिप्शन इतिहास पर कोई असर नहीं पड़ा है.",
+          "retry": "फिर से कोशिश करें"
+        }
+      },
+      "reset": {
+        "title": "आंकड़े मिटाएं",
+        "description": "उपयोग के कुल आंकड़े और परफ़ॉर्मेंस माप हमेशा के लिए हटाएं.",
+        "historyUnaffected": "ट्रांसक्रिप्शन इतिहास और रिकॉर्डिंग पर कोई असर नहीं पड़ेगा.",
+        "action": "आंकड़े मिटाएं",
+        "accessibleAction": "आंकड़े मिटाने की पुष्टि खोलें",
+        "dialog": {
+          "title": "सभी आंकड़े मिटाएं?",
+          "description": "यह कार्रवाई केवल आंकड़ों पर लागू होती है, ट्रांसक्रिप्शन इतिहास पर नहीं.",
+          "warning": "उपयोग के कुल आंकड़े और परफ़ॉर्मेंस माप हमेशा के लिए हटा दिए जाएंगे. इतिहास की एंट्री और रिकॉर्डिंग नहीं हटाई जाएंगी.",
+          "cancel": "रद्द करें",
+          "confirm": "आंकड़े मिटाएं"
+        }
+      }
     },
     "debug": {
       "title": "डिबग",

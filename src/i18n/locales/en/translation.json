@@ -15,6 +15,7 @@
     "advanced": "Advanced",
     "postProcessing": "Post Process",
     "history": "History",
+    "statistics": "Statistics",
     "debug": "Debug",
     "about": "About"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Failed to re-transcribe. Please try again.",
       "transcribing": "Transcribing...",
       "transcriptionFailed": "Transcription failed. You can re-transcribe using the retry icon."
+    },
+    "statistics": {
+      "title": "Statistics",
+      "description": "Review transcription volume and performance over time.",
+      "controls": {
+        "title": "Date Range"
+      },
+      "range": {
+        "label": "Date range",
+        "selected": "Showing {{range}}",
+        "options": {
+          "today": "Today",
+          "sevenDays": "Last 7 days",
+          "thirtyDays": "Last 30 days",
+          "allTime": "All time"
+        }
+      },
+      "summary": {
+        "title": "Summary"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transcriptions",
+          "description": "Completed transcriptions with text"
+        },
+        "words": {
+          "title": "Word volume",
+          "average": "{{value}} words per transcription on average"
+        },
+        "audio": {
+          "title": "Audio volume",
+          "average": "{{value}} per transcription on average"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimum",
+        "average": "Average",
+        "maximum": "Maximum",
+        "samples": "Based on {{formattedCount}} samples",
+        "unavailable": "No measurement available"
+      },
+      "units": {
+        "words": "words",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} sec",
+        "secondsLong": "{{seconds}} sec",
+        "minutesSeconds": "{{minutes}} min {{seconds}} sec",
+        "hoursMinutes": "{{hours}} hr {{minutes}} min",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Loading statistics",
+          "description": "Preparing the summary for the selected range..."
+        },
+        "empty": {
+          "title": "No data in this range",
+          "description": "Choose another date range or start transcribing to see usage statistics here."
+        },
+        "error": {
+          "description": "Statistics could not be loaded. Your transcription history is unaffected.",
+          "retry": "Try again"
+        }
+      },
+      "reset": {
+        "title": "Clear Statistics",
+        "description": "Permanently remove usage totals and performance measurements.",
+        "historyUnaffected": "Transcription history and recordings will remain untouched.",
+        "action": "Clear statistics",
+        "accessibleAction": "Open clear statistics confirmation",
+        "dialog": {
+          "title": "Clear all statistics?",
+          "description": "This action concerns statistics only, not transcription history.",
+          "warning": "Usage totals and performance measurements will be permanently removed. History entries and recordings will not be deleted.",
+          "cancel": "Cancel",
+          "confirm": "Clear statistics"
+        }
+      }
     },
     "debug": {
       "title": "Debug",

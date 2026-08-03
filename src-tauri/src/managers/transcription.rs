@@ -1,6 +1,9 @@
 use crate::audio_toolkit::{apply_custom_words, filter_transcription_output};
 use crate::managers::audio::AudioRecordingManager;
 use crate::managers::model::{EngineType, ModelManager};
+use crate::managers::statistics::{
+    PendingStatisticsAttempt, StatisticsRunContext, StatisticsRunStatus,
+};
 use crate::settings::{
     get_settings, AppSettings, ModelUnloadTimeout, OrtAcceleratorSetting,
     TranscribeAcceleratorSetting,
@@ -97,10 +100,22 @@ pub struct StreamPhaseEvent {
 /// is processed before finalize runs.
 enum StreamCmd {
     Feed(Vec<f32>),
-    /// Flush the stream and reply with the final text, or `None` if no stream
-    /// was ever active (caller should fall back to batch transcription).
-    Finalize(mpsc::Sender<Option<String>>),
+    /// Flush the stream and report whether it never began, completed, or failed.
+    Finalize(mpsc::Sender<StreamWorkerResult>),
     Cancel,
+}
+
+enum StreamWorkerResult {
+    NeverStarted,
+    Completed(String),
+    Failed(String),
+}
+
+pub enum StreamFinalization {
+    NeverStarted,
+    Completed(TrackedTranscription),
+    Failed(String),
+    Timeout(String),
 }
 
 /// Routes real-time audio frames to the active streaming worker. Shared between
@@ -178,6 +193,29 @@ enum LoadedEngine {
     GigaAM(GigaAMModel),
     Canary(CanaryModel),
     Cohere(CohereModel),
+}
+
+fn loaded_engine_metadata(engine: &LoadedEngine) -> (String, String) {
+    match engine {
+        LoadedEngine::TranscribeCpp(session) => (
+            "transcribe_cpp".to_string(),
+            session.model().backend().to_string(),
+        ),
+        LoadedEngine::Parakeet(_) => ("parakeet".to_string(), "onnx".to_string()),
+        LoadedEngine::Moonshine(_) => ("moonshine".to_string(), "onnx".to_string()),
+        LoadedEngine::MoonshineStreaming(_) => {
+            ("moonshine_streaming".to_string(), "onnx".to_string())
+        }
+        LoadedEngine::SenseVoice(_) => ("sense_voice".to_string(), "onnx".to_string()),
+        LoadedEngine::GigaAM(_) => ("giga_am".to_string(), "onnx".to_string()),
+        LoadedEngine::Canary(_) => ("canary".to_string(), "onnx".to_string()),
+        LoadedEngine::Cohere(_) => ("cohere".to_string(), "onnx".to_string()),
+    }
+}
+
+pub struct TrackedTranscription {
+    pub text: String,
+    pub attempt: PendingStatisticsAttempt,
 }
 
 /// RAII guard that clears the `is_loading` flag and notifies waiters on drop.
@@ -267,6 +305,7 @@ pub struct TranscriptionManager {
     /// `is_model_loaded()` consults this so the model still reports "loaded"
     /// while the worker holds it.
     active_engine_lease: Arc<AtomicU64>,
+    stream_attempt: Arc<Mutex<Option<PendingStatisticsAttempt>>>,
 }
 
 impl TranscriptionManager {
@@ -287,6 +326,7 @@ impl TranscriptionManager {
             next_stream_worker_id: Arc::new(AtomicU64::new(1)),
             active_stream_worker: Arc::new(AtomicU64::new(0)),
             active_engine_lease: Arc::new(AtomicU64::new(0)),
+            stream_attempt: Arc::new(Mutex::new(None)),
         };
 
         // Start the idle watcher
@@ -775,7 +815,7 @@ impl TranscriptionManager {
     /// model can't stream, the worker idles until finalize/cancel and reports
     /// `None` so the caller falls back to batch transcription. Frames sent
     /// before the stream begins queue on the channel and are not lost.
-    pub fn start_stream(&self) {
+    pub fn start_stream(&self, statistics: StatisticsRunContext) {
         if self.router.is_open() || self.active_stream_worker.load(Ordering::Acquire) != 0 {
             warn!("start_stream called while a stream worker is already active");
             return;
@@ -791,12 +831,18 @@ impl TranscriptionManager {
         }
         let rx = self.router.open();
         self.stream_active.store(false, Ordering::Release);
+        *self.stream_attempt.lock().unwrap() = None;
 
         let manager = self.clone();
-        thread::spawn(move || manager.run_stream_worker(rx, worker_id));
+        thread::spawn(move || manager.run_stream_worker(rx, worker_id, statistics));
     }
 
-    fn run_stream_worker(&self, rx: mpsc::Receiver<StreamCmd>, worker_id: u64) {
+    fn run_stream_worker(
+        &self,
+        rx: mpsc::Receiver<StreamCmd>,
+        worker_id: u64,
+        statistics: StatisticsRunContext,
+    ) {
         let _worker = StreamWorkerGuard {
             worker_id,
             active_stream_worker: Arc::clone(&self.active_stream_worker),
@@ -826,7 +872,7 @@ impl TranscriptionManager {
         {
             warn!("Live preview: another worker already holds the transcription engine");
             self.router.clear();
-            drain_until_finalize(rx);
+            drain_until_finalize(rx, StreamWorkerResult::NeverStarted);
             return;
         }
         let mut engine = match self.lock_engine().take() {
@@ -844,7 +890,7 @@ impl TranscriptionManager {
                     Ordering::Acquire,
                 );
                 self.router.clear();
-                drain_until_finalize(rx);
+                drain_until_finalize(rx, StreamWorkerResult::NeverStarted);
                 return;
             }
         };
@@ -885,7 +931,7 @@ impl TranscriptionManager {
         if !supports_streaming {
             self.return_engine(engine, &model_id);
             self.router.clear();
-            drain_until_finalize(rx);
+            drain_until_finalize(rx, StreamWorkerResult::NeverStarted);
             return;
         }
 
@@ -911,8 +957,9 @@ impl TranscriptionManager {
         // (and thus the engine) for its lifetime, so the feed/finalize loop
         // lives in a labeled block — when it exits, the borrow is released and
         // the engine can be moved into return_engine().
-        let mut finalize_reply: Option<mpsc::Sender<Option<String>>> = None;
-        let mut finalize_result: Option<Option<String>> = None;
+        let mut finalize_reply: Option<mpsc::Sender<StreamWorkerResult>> = None;
+        let mut finalize_result: Option<StreamWorkerResult> = None;
+        let mut start_failure: Option<String> = None;
         let stream_started = 'stream: {
             let session = match &mut engine {
                 LoadedEngine::TranscribeCpp(s) => s,
@@ -924,12 +971,31 @@ impl TranscriptionManager {
             // call `session.model()` once it exists.
             let backend = session.model().backend();
 
+            if statistics.is_terminal() {
+                break 'stream false;
+            }
+
             // StreamOptions::default() uses CommitPolicy::Auto and lets the
             // family pick its own streaming strategy (no family-specific ext).
+            let inference_started_at_ms = chrono::Utc::now().timestamp_millis();
+            let Some(attempt) = statistics.begin_attempt(
+                Some(model_id.clone()),
+                Some("transcribe_cpp".to_string()),
+                Some(backend.to_string()),
+                inference_started_at_ms,
+            ) else {
+                break 'stream false;
+            };
+            *self.stream_attempt.lock().unwrap() = Some(attempt.clone());
+
             let mut stream = match session.stream(&run_options, &StreamOptions::default()) {
                 Ok(s) => s,
                 Err(e) => {
                     error!("Failed to begin stream: {}", e);
+                    let error = e.to_string();
+                    attempt.complete_canonical("");
+                    attempt.finish(StatisticsRunStatus::Failed);
+                    start_failure = Some(error);
                     break 'stream false;
                 }
             };
@@ -942,7 +1008,21 @@ impl TranscriptionManager {
             );
 
             let mut perf = StreamPerf::new();
+            let mut feed_failure: Option<String> = None;
             while let Ok(cmd) = rx.recv() {
+                if let Some(error) = &feed_failure {
+                    match cmd {
+                        StreamCmd::Feed(_) => {}
+                        StreamCmd::Finalize(reply) => {
+                            finalize_reply = Some(reply);
+                            finalize_result = Some(StreamWorkerResult::Failed(error.clone()));
+                            break;
+                        }
+                        StreamCmd::Cancel => break,
+                    }
+                    continue;
+                }
+
                 match cmd {
                     StreamCmd::Feed(pcm) => {
                         self.touch_activity();
@@ -967,6 +1047,10 @@ impl TranscriptionManager {
                             Err(e) => {
                                 perf.record_compute(feed_start.elapsed());
                                 warn!("stream feed failed: {}", e);
+                                let error = e.to_string();
+                                attempt.complete_canonical("");
+                                attempt.finish(StatisticsRunStatus::Failed);
+                                feed_failure = Some(error);
                             }
                         }
                     }
@@ -983,7 +1067,7 @@ impl TranscriptionManager {
                                     update.audio_committed_ms,
                                     update.buffered_ms,
                                 );
-                                Some(stream.text().display())
+                                StreamWorkerResult::Completed(stream.text().display())
                             }
                             Err(e) => {
                                 perf.record_compute(finalize_start.elapsed());
@@ -991,11 +1075,13 @@ impl TranscriptionManager {
                                     "stream finalize failed: {}; falling back to batch transcription",
                                     e
                                 );
-                                None
+                                attempt.complete_canonical("");
+                                attempt.finish(StatisticsRunStatus::Failed);
+                                StreamWorkerResult::Failed(e.to_string())
                             }
                         };
                         let chars = match &result {
-                            Some(text) => text.len(),
+                            StreamWorkerResult::Completed(text) => text.len(),
                             _ => 0,
                         };
                         perf.log_finalized(chars);
@@ -1015,12 +1101,11 @@ impl TranscriptionManager {
         // `stream` + the `&mut engine` borrow are released here.
 
         if !stream_started {
-            // Stream never began (model doesn't support streaming or begin
-            // failed); drain so the finalize handshake still completes and the
-            // caller falls back to batch transcription. Return the engine first
-            // so the fallback can immediately use it.
             self.return_engine(engine, &model_id);
-            drain_until_finalize(rx);
+            let result = start_failure
+                .map(StreamWorkerResult::Failed)
+                .unwrap_or(StreamWorkerResult::NeverStarted);
+            drain_until_finalize(rx, result);
             return;
         }
 
@@ -1050,25 +1135,43 @@ impl TranscriptionManager {
 
     /// Flush the active stream and return its final, post-filtered text.
     ///
-    /// `Ok(None)` means no usable stream was active and the caller may fall back
-    /// to batch transcription. `Err` means finalize itself failed or timed out.
-    /// A timeout may still leave the worker holding the engine, so callers
-    /// should surface it instead of immediately starting a batch fallback.
-    pub fn finalize_stream(&self) -> Result<Option<String>> {
+    /// A never-started, empty, failed, and timed-out stream remain distinct so
+    /// callers can apply the fallback policy without losing attempt outcomes.
+    pub fn finalize_stream(&self) -> StreamFinalization {
         let Some(tx) = self.router.take() else {
-            return Ok(None);
+            return StreamFinalization::NeverStarted;
         };
         let (reply_tx, reply_rx) = mpsc::channel();
         if tx.send(StreamCmd::Finalize(reply_tx)).is_err() {
-            return Ok(None);
+            return self.failed_or_never_started_stream(
+                "Live transcription worker stopped before finalization",
+            );
         }
         let raw = match reply_rx.recv_timeout(STREAM_FINALIZE_REPLY_TIMEOUT) {
-            Ok(Some(text)) => text,
-            Ok(None) => return Ok(None),
-            Err(mpsc::RecvTimeoutError::Disconnected) => return Ok(None),
+            Ok(StreamWorkerResult::Completed(text)) => text,
+            Ok(StreamWorkerResult::NeverStarted) => {
+                self.stream_attempt.lock().unwrap().take();
+                return StreamFinalization::NeverStarted;
+            }
+            Ok(StreamWorkerResult::Failed(error)) => {
+                if let Some(attempt) = self.stream_attempt.lock().unwrap().take() {
+                    attempt.complete_canonical("");
+                    attempt.finish(StatisticsRunStatus::Failed);
+                }
+                return StreamFinalization::Failed(error);
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                return self.failed_or_never_started_stream(
+                    "Live transcription worker disconnected during finalization",
+                );
+            }
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 self.stream_active.store(false, Ordering::Release);
-                return Err(anyhow::anyhow!(
+                if let Some(attempt) = self.stream_attempt.lock().unwrap().take() {
+                    attempt.complete_canonical("");
+                    attempt.finish(StatisticsRunStatus::Failed);
+                }
+                return StreamFinalization::Timeout(format!(
                     "Timed out waiting {:?} for live transcription to finalize",
                     STREAM_FINALIZE_REPLY_TIMEOUT
                 ));
@@ -1079,9 +1182,21 @@ impl TranscriptionManager {
         // Streaming models do not receive a decode prompt, so custom words
         // always go through the shared fuzzy post-correction path.
         let filtered = post_process_transcription_text(raw, &settings, false);
+        let Some(attempt) = self.stream_attempt.lock().unwrap().take() else {
+            return StreamFinalization::Failed(
+                "Live transcription completed without an attempt context".to_string(),
+            );
+        };
+        attempt.complete_canonical(&filtered);
+        if filtered.trim().is_empty() {
+            attempt.finish(StatisticsRunStatus::Empty);
+        }
 
         self.maybe_unload_immediately("streaming transcription");
-        Ok(Some(filtered))
+        StreamFinalization::Completed(TrackedTranscription {
+            text: filtered,
+            attempt,
+        })
     }
 
     /// Abandon any active stream without producing text (e.g. on cancel).
@@ -1089,7 +1204,19 @@ impl TranscriptionManager {
         if let Some(tx) = self.router.take() {
             let _ = tx.send(StreamCmd::Cancel);
         }
+        self.stream_attempt.lock().unwrap().take();
         self.stream_active.store(false, Ordering::Release);
+    }
+
+    fn failed_or_never_started_stream(&self, error: &str) -> StreamFinalization {
+        match self.stream_attempt.lock().unwrap().take() {
+            Some(attempt) => {
+                attempt.complete_canonical("");
+                attempt.finish(StatisticsRunStatus::Failed);
+                StreamFinalization::Failed(error.to_string())
+            }
+            None => StreamFinalization::NeverStarted,
+        }
     }
 
     /// Emit a working-phase event to the streaming overlay (spinner + label).
@@ -1110,6 +1237,34 @@ impl TranscriptionManager {
     }
 
     pub fn transcribe(&self, audio: Vec<f32>) -> Result<String> {
+        self.transcribe_internal(audio, None).map(|output| output.0)
+    }
+
+    pub fn transcribe_tracked(
+        &self,
+        audio: Vec<f32>,
+        run: StatisticsRunContext,
+    ) -> Result<TrackedTranscription> {
+        match self.transcribe_internal(audio, Some(&run)) {
+            Ok((text, Some(attempt))) => Ok(TrackedTranscription { text, attempt }),
+            Ok(_) => {
+                run.finish(StatisticsRunStatus::Failed);
+                Err(anyhow::anyhow!(
+                    "Tracked transcription ended before an inference attempt began"
+                ))
+            }
+            Err(error) => {
+                run.finish(StatisticsRunStatus::Failed);
+                Err(error)
+            }
+        }
+    }
+
+    fn transcribe_internal(
+        &self,
+        audio: Vec<f32>,
+        statistics: Option<&StatisticsRunContext>,
+    ) -> Result<(String, Option<PendingStatisticsAttempt>)> {
         #[cfg(debug_assertions)]
         if std::env::var("HANDY_FORCE_TRANSCRIPTION_FAILURE").is_ok() {
             return Err(anyhow::anyhow!(
@@ -1128,7 +1283,7 @@ impl TranscriptionManager {
         if audio.is_empty() {
             debug!("Empty audio vector");
             self.maybe_unload_immediately("empty audio");
-            return Ok(String::new());
+            return Ok((String::new(), None));
         }
 
         // Check if model is loaded, if not try to load it
@@ -1204,6 +1359,8 @@ impl TranscriptionManager {
             // Release the lock before transcribing — no mutex held during the engine call
             drop(engine_guard);
 
+            let (engine_name, backend) = loaded_engine_metadata(&engine);
+
             // Probe live transcribe-cpp capabilities once (cheap GGUF-metadata
             // reads); the loaded session is the source of truth, not the
             // ModelManager copy. The whisper run extension is kind-tagged, so
@@ -1227,6 +1384,25 @@ impl TranscriptionManager {
                     model_languages
                 );
             }
+
+            let inference_started_at_ms = chrono::Utc::now().timestamp_millis();
+            let pending_attempt = match statistics {
+                Some(run) => match run.begin_attempt(
+                    Some(active_model.clone()),
+                    Some(engine_name),
+                    Some(backend),
+                    inference_started_at_ms,
+                ) {
+                    Some(attempt) => Some(attempt),
+                    None => {
+                        self.return_engine(engine, &active_model);
+                        return Err(anyhow::anyhow!(
+                            "Transcription run was cancelled before inference began"
+                        ));
+                    }
+                },
+                None => None,
+            };
 
             let transcribe_result = catch_unwind(AssertUnwindSafe(|| -> Result<String> {
                 match &mut engine {
@@ -1350,12 +1526,21 @@ impl TranscriptionManager {
                 }
             }));
 
-            match transcribe_result {
+            let text = match transcribe_result {
                 Ok(inner_result) => {
                     // Success or normal error: return the engine unless a model
                     // switch/unload invalidated it while it was in use.
                     self.return_engine(engine, &active_model);
-                    inner_result?
+                    match inner_result {
+                        Ok(text) => text,
+                        Err(error) => {
+                            if let Some(attempt) = &pending_attempt {
+                                attempt.complete_canonical("");
+                                attempt.finish(StatisticsRunStatus::Failed);
+                            }
+                            return Err(error);
+                        }
+                    }
                 }
                 Err(panic_payload) => {
                     // Engine panicked — do NOT put it back (it's in an unknown state).
@@ -1385,12 +1570,17 @@ impl TranscriptionManager {
                         },
                     );
 
+                    if let Some(attempt) = &pending_attempt {
+                        attempt.complete_canonical("");
+                        attempt.finish(StatisticsRunStatus::Failed);
+                    }
                     return Err(anyhow::anyhow!(
                         "Transcription engine panicked: {}. The model has been unloaded and will reload on next attempt.",
                         panic_msg
                     ));
                 }
-            }
+            };
+            (text, pending_attempt)
         };
 
         // Apply fuzzy word correction if custom words are configured — UNLESS the
@@ -1398,7 +1588,11 @@ impl TranscriptionManager {
         // family). We don't pass a prompt to non-whisper models (it requires the
         // whisper-kind run extension), so they still get fuzzy correction here,
         // same as the ONNX engines.
+        let (result, pending_attempt) = result;
         let filtered_result = post_process_transcription_text(result, &settings, model_is_whisper);
+        if let Some(attempt) = &pending_attempt {
+            attempt.complete_canonical(&filtered_result);
+        }
 
         let et = std::time::Instant::now();
         let translation_note = if settings.translate_to_english {
@@ -1427,7 +1621,7 @@ impl TranscriptionManager {
 
         self.maybe_unload_immediately("transcription");
 
-        Ok(final_result)
+        Ok((final_result, pending_attempt))
     }
 }
 
@@ -1678,12 +1872,12 @@ fn cpp_translation_task(
 /// finalizes or cancels. Used when streaming can't actually run (model not
 /// loaded / not streaming-capable) so the finalize handshake still completes
 /// and the caller falls back to batch transcription.
-fn drain_until_finalize(rx: mpsc::Receiver<StreamCmd>) {
+fn drain_until_finalize(rx: mpsc::Receiver<StreamCmd>, result: StreamWorkerResult) {
     while let Ok(cmd) = rx.recv() {
         match cmd {
             StreamCmd::Feed(_) => {}
             StreamCmd::Finalize(reply) => {
-                let _ = reply.send(None);
+                let _ = reply.send(result);
                 break;
             }
             StreamCmd::Cancel => break,

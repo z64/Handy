@@ -14,6 +14,7 @@
     "advanced": "متقدم",
     "postProcessing": "معالجة لاحقة",
     "history": "السجل",
+    "statistics": "الإحصاءات",
     "debug": "تصحيح الأخطاء",
     "about": "حول",
     "models": "النماذج"
@@ -417,6 +418,97 @@
       "retranscribeError": "فشلت إعادة النسخ. يرجى المحاولة مرة أخرى.",
       "transcribing": "جارٍ النسخ...",
       "transcriptionFailed": "فشل النسخ. يمكنك إعادة النسخ باستخدام أيقونة إعادة المحاولة."
+    },
+    "statistics": {
+      "title": "الإحصاءات",
+      "description": "راجع حجم التفريغ والأداء بمرور الوقت.",
+      "controls": {
+        "title": "النطاق الزمني"
+      },
+      "range": {
+        "label": "النطاق الزمني",
+        "selected": "عرض {{range}}",
+        "options": {
+          "today": "اليوم",
+          "sevenDays": "آخر 7 أيام",
+          "thirtyDays": "آخر 30 يومًا",
+          "allTime": "كل الوقت"
+        }
+      },
+      "summary": {
+        "title": "الملخص"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "عمليات التفريغ",
+          "description": "عمليات تفريغ مكتملة تحتوي على نص"
+        },
+        "words": {
+          "title": "حجم الكلمات",
+          "average": "{{value}} كلمة في المتوسط لكل تفريغ"
+        },
+        "audio": {
+          "title": "حجم الصوت",
+          "average": "{{value}} في المتوسط لكل تفريغ"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "الحد الأدنى",
+        "average": "المتوسط",
+        "maximum": "الحد الأقصى",
+        "samples": "استنادًا إلى {{formattedCount}} عينة",
+        "unavailable": "لا يتوفر قياس"
+      },
+      "units": {
+        "words": "كلمة",
+        "milliseconds": "{{value}} مللي ث",
+        "seconds": "{{value}} ث",
+        "secondsLong": "{{seconds}} ث",
+        "minutesSeconds": "{{minutes}} د {{seconds}} ث",
+        "hoursMinutes": "{{hours}} س {{minutes}} د",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "جارٍ تحميل الإحصاءات",
+          "description": "جارٍ إعداد ملخص النطاق المحدد..."
+        },
+        "empty": {
+          "title": "لا توجد بيانات في هذا النطاق",
+          "description": "اختر نطاقًا زمنيًا آخر أو ابدأ التفريغ لعرض إحصاءات الاستخدام هنا."
+        },
+        "error": {
+          "description": "تعذر تحميل الإحصاءات. لم يتأثر سجل التفريغ.",
+          "retry": "إعادة المحاولة"
+        }
+      },
+      "reset": {
+        "title": "مسح الإحصاءات",
+        "description": "إزالة إجماليات الاستخدام وقياسات الأداء نهائيًا.",
+        "historyUnaffected": "سيظل سجل التفريغ والتسجيلات دون تغيير.",
+        "action": "مسح الإحصاءات",
+        "accessibleAction": "فتح تأكيد مسح الإحصاءات",
+        "dialog": {
+          "title": "هل تريد مسح كل الإحصاءات؟",
+          "description": "يخص هذا الإجراء الإحصاءات فقط، وليس سجل التفريغ.",
+          "warning": "ستُزال إجماليات الاستخدام وقياسات الأداء نهائيًا. لن تُحذف إدخالات السجل أو التسجيلات.",
+          "cancel": "إلغاء",
+          "confirm": "مسح الإحصاءات"
+        }
+      }
     },
     "debug": {
       "title": "تصحيح الأخطاء",

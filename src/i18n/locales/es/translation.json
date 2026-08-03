@@ -15,6 +15,7 @@
     "advanced": "Avanzado",
     "postProcessing": "Post proceso",
     "history": "Historial",
+    "statistics": "Estadísticas",
     "debug": "Depuración",
     "about": "Acerca de"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "No se pudo re-transcribir. Por favor, inténtalo de nuevo.",
       "transcribing": "Transcribiendo...",
       "transcriptionFailed": "La transcripción falló. Puedes re-transcribir usando el icono de reintentar."
+    },
+    "statistics": {
+      "title": "Estadísticas",
+      "description": "Consulta el volumen y el rendimiento de las transcripciones a lo largo del tiempo.",
+      "controls": {
+        "title": "Intervalo de fechas"
+      },
+      "range": {
+        "label": "Intervalo de fechas",
+        "selected": "Mostrando {{range}}",
+        "options": {
+          "today": "Hoy",
+          "sevenDays": "Últimos 7 días",
+          "thirtyDays": "Últimos 30 días",
+          "allTime": "Todo el tiempo"
+        }
+      },
+      "summary": {
+        "title": "Resumen"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transcripciones",
+          "description": "Transcripciones completadas con texto"
+        },
+        "words": {
+          "title": "Volumen de palabras",
+          "average": "{{value}} palabras de media por transcripción"
+        },
+        "audio": {
+          "title": "Volumen de audio",
+          "average": "{{value}} de media por transcripción"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Mínimo",
+        "average": "Promedio",
+        "maximum": "Máximo",
+        "samples": "Basado en {{formattedCount}} muestras",
+        "unavailable": "No hay mediciones disponibles"
+      },
+      "units": {
+        "words": "palabras",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} s",
+        "secondsLong": "{{seconds}} s",
+        "minutesSeconds": "{{minutes}} min {{seconds}} s",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Cargando estadísticas",
+          "description": "Preparando el resumen del intervalo seleccionado..."
+        },
+        "empty": {
+          "title": "No hay datos en este intervalo",
+          "description": "Elige otro intervalo de fechas o empieza a transcribir para ver aquí las estadísticas de uso."
+        },
+        "error": {
+          "description": "No se pudieron cargar las estadísticas. Tu historial de transcripciones no se ha visto afectado.",
+          "retry": "Intentar de nuevo"
+        }
+      },
+      "reset": {
+        "title": "Borrar estadísticas",
+        "description": "Elimina permanentemente los totales de uso y las mediciones de rendimiento.",
+        "historyUnaffected": "El historial de transcripciones y las grabaciones permanecerán intactos.",
+        "action": "Borrar estadísticas",
+        "accessibleAction": "Abrir la confirmación para borrar estadísticas",
+        "dialog": {
+          "title": "¿Borrar todas las estadísticas?",
+          "description": "Esta acción solo afecta a las estadísticas, no al historial de transcripciones.",
+          "warning": "Los totales de uso y las mediciones de rendimiento se eliminarán permanentemente. Las entradas del historial y las grabaciones no se borrarán.",
+          "cancel": "Cancelar",
+          "confirm": "Borrar estadísticas"
+        }
+      }
     },
     "debug": {
       "title": "Depuración",

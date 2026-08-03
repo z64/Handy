@@ -15,6 +15,7 @@
     "advanced": "Разширени",
     "postProcessing": "Постобработка",
     "history": "История",
+    "statistics": "Статистика",
     "debug": "Отстраняване",
     "about": "За приложението"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Повторната транскрипция не бе успешна. Опитайте отново.",
       "transcribing": "Транскрибиране...",
       "transcriptionFailed": "Транскрипцията не бе успешна. Можете да опитате отново с иконата за повторен опит."
+    },
+    "statistics": {
+      "title": "Статистика",
+      "description": "Преглед на обема и производителността на транскрипциите във времето.",
+      "controls": {
+        "title": "Период"
+      },
+      "range": {
+        "label": "Период",
+        "selected": "Показва се: {{range}}",
+        "options": {
+          "today": "Днес",
+          "sevenDays": "Последните 7 дни",
+          "thirtyDays": "Последните 30 дни",
+          "allTime": "За цялото време"
+        }
+      },
+      "summary": {
+        "title": "Обобщение"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Транскрипции",
+          "description": "Завършени транскрипции с текст"
+        },
+        "words": {
+          "title": "Обем думи",
+          "average": "Средно {{value}} думи на транскрипция"
+        },
+        "audio": {
+          "title": "Обем аудио",
+          "average": "Средно {{value}} на транскрипция"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Минимум",
+        "average": "Средно",
+        "maximum": "Максимум",
+        "samples": "Въз основа на {{formattedCount}} извадки",
+        "unavailable": "Няма налично измерване"
+      },
+      "units": {
+        "words": "думи",
+        "milliseconds": "{{value}} мс",
+        "seconds": "{{value}} сек",
+        "secondsLong": "{{seconds}} сек",
+        "minutesSeconds": "{{minutes}} мин {{seconds}} сек",
+        "hoursMinutes": "{{hours}} ч {{minutes}} мин",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Зареждане на статистиката",
+          "description": "Подготвя се обобщението за избрания период..."
+        },
+        "empty": {
+          "title": "Няма данни за този период",
+          "description": "Изберете друг период или започнете да транскрибирате, за да видите статистика тук."
+        },
+        "error": {
+          "description": "Статистиката не можа да се зареди. Историята на транскрипциите не е засегната.",
+          "retry": "Опитайте отново"
+        }
+      },
+      "reset": {
+        "title": "Изчистване на статистиката",
+        "description": "Премахване завинаги на общите стойности и измерванията на производителността.",
+        "historyUnaffected": "Историята на транскрипциите и записите ще останат непроменени.",
+        "action": "Изчистване на статистиката",
+        "accessibleAction": "Отваряне на потвърждението за изчистване",
+        "dialog": {
+          "title": "Да се изчисти ли цялата статистика?",
+          "description": "Това действие засяга само статистиката, не историята на транскрипциите.",
+          "warning": "Общите стойности и измерванията на производителността ще бъдат премахнати завинаги. Историята и записите няма да бъдат изтрити.",
+          "cancel": "Отказ",
+          "confirm": "Изчистване на статистиката"
+        }
+      }
     },
     "debug": {
       "title": "Отстраняване",

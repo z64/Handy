@@ -15,6 +15,7 @@
     "advanced": "Avancé",
     "postProcessing": "Post-traitement",
     "history": "Historique",
+    "statistics": "Statistiques",
     "debug": "Débogage",
     "about": "À propos"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Impossible de re-transcrire. Veuillez réessayer.",
       "transcribing": "Transcription en cours...",
       "transcriptionFailed": "La transcription a échoué. Vous pouvez re-transcrire en utilisant l'icône de réessai."
+    },
+    "statistics": {
+      "title": "Statistiques",
+      "description": "Consultez le volume et les performances des transcriptions au fil du temps.",
+      "controls": {
+        "title": "Période"
+      },
+      "range": {
+        "label": "Période",
+        "selected": "Affichage : {{range}}",
+        "options": {
+          "today": "Aujourd'hui",
+          "sevenDays": "7 derniers jours",
+          "thirtyDays": "30 derniers jours",
+          "allTime": "Depuis toujours"
+        }
+      },
+      "summary": {
+        "title": "Résumé"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transcriptions",
+          "description": "Transcriptions terminées contenant du texte"
+        },
+        "words": {
+          "title": "Volume de mots",
+          "average": "{{value}} mots par transcription en moyenne"
+        },
+        "audio": {
+          "title": "Volume audio",
+          "average": "{{value}} par transcription en moyenne"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimum",
+        "average": "Moyenne",
+        "maximum": "Maximum",
+        "samples": "Basé sur {{formattedCount}} échantillons",
+        "unavailable": "Aucune mesure disponible"
+      },
+      "units": {
+        "words": "mots",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} s",
+        "secondsLong": "{{seconds}} s",
+        "minutesSeconds": "{{minutes}} min {{seconds}} s",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Chargement des statistiques",
+          "description": "Préparation du résumé pour la période sélectionnée..."
+        },
+        "empty": {
+          "title": "Aucune donnée pour cette période",
+          "description": "Choisissez une autre période ou commencez à transcrire pour voir les statistiques d'utilisation."
+        },
+        "error": {
+          "description": "Impossible de charger les statistiques. Votre historique de transcription reste intact.",
+          "retry": "Réessayer"
+        }
+      },
+      "reset": {
+        "title": "Effacer les statistiques",
+        "description": "Supprimez définitivement les totaux d'utilisation et les mesures de performance.",
+        "historyUnaffected": "L'historique des transcriptions et les enregistrements resteront intacts.",
+        "action": "Effacer les statistiques",
+        "accessibleAction": "Ouvrir la confirmation d'effacement des statistiques",
+        "dialog": {
+          "title": "Effacer toutes les statistiques ?",
+          "description": "Cette action concerne uniquement les statistiques, pas l'historique des transcriptions.",
+          "warning": "Les totaux d'utilisation et les mesures de performance seront définitivement supprimés. Les entrées de l'historique et les enregistrements ne seront pas supprimés.",
+          "cancel": "Annuler",
+          "confirm": "Effacer les statistiques"
+        }
+      }
     },
     "debug": {
       "title": "Débogage",

@@ -15,6 +15,7 @@
     "advanced": "Avanzate",
     "postProcessing": "Post-Elaborazione",
     "history": "Cronologia",
+    "statistics": "Statistiche",
     "debug": "Debug",
     "about": "Informazioni"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Impossibile ri-trascrivere. Riprova.",
       "transcribing": "Trascrizione in corso...",
       "transcriptionFailed": "Trascrizione fallita. Puoi ri-trascrivere usando l'icona di ripetizione."
+    },
+    "statistics": {
+      "title": "Statistiche",
+      "description": "Consulta nel tempo il volume e le prestazioni delle trascrizioni.",
+      "controls": {
+        "title": "Intervallo di date"
+      },
+      "range": {
+        "label": "Intervallo di date",
+        "selected": "Visualizzazione: {{range}}",
+        "options": {
+          "today": "Oggi",
+          "sevenDays": "Ultimi 7 giorni",
+          "thirtyDays": "Ultimi 30 giorni",
+          "allTime": "Da sempre"
+        }
+      },
+      "summary": {
+        "title": "Riepilogo"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Trascrizioni",
+          "description": "Trascrizioni completate con testo"
+        },
+        "words": {
+          "title": "Volume di parole",
+          "average": "{{value}} parole in media per trascrizione"
+        },
+        "audio": {
+          "title": "Volume audio",
+          "average": "{{value}} in media per trascrizione"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimo",
+        "average": "Media",
+        "maximum": "Massimo",
+        "samples": "Basato su {{formattedCount}} campioni",
+        "unavailable": "Nessuna misurazione disponibile"
+      },
+      "units": {
+        "words": "parole",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} sec",
+        "secondsLong": "{{seconds}} sec",
+        "minutesSeconds": "{{minutes}} min {{seconds}} sec",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Caricamento statistiche",
+          "description": "Preparazione del riepilogo per l'intervallo selezionato..."
+        },
+        "empty": {
+          "title": "Nessun dato in questo intervallo",
+          "description": "Scegli un altro intervallo o inizia a trascrivere per vedere qui le statistiche di utilizzo."
+        },
+        "error": {
+          "description": "Impossibile caricare le statistiche. La cronologia delle trascrizioni non è stata modificata.",
+          "retry": "Riprova"
+        }
+      },
+      "reset": {
+        "title": "Cancella statistiche",
+        "description": "Rimuovi definitivamente i totali di utilizzo e le misurazioni delle prestazioni.",
+        "historyUnaffected": "La cronologia delle trascrizioni e le registrazioni resteranno invariate.",
+        "action": "Cancella statistiche",
+        "accessibleAction": "Apri la conferma di cancellazione delle statistiche",
+        "dialog": {
+          "title": "Cancellare tutte le statistiche?",
+          "description": "Questa azione riguarda solo le statistiche, non la cronologia delle trascrizioni.",
+          "warning": "I totali di utilizzo e le misurazioni delle prestazioni verranno rimossi definitivamente. Gli elementi della cronologia e le registrazioni non saranno eliminati.",
+          "cancel": "Annulla",
+          "confirm": "Cancella statistiche"
+        }
+      }
     },
     "debug": {
       "title": "Debug",

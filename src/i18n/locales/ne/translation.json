@@ -15,6 +15,7 @@
     "advanced": "उन्नत",
     "postProcessing": "पोस्ट प्रोसेस",
     "history": "हिस्ट्री",
+    "statistics": "तथ्याङ्क",
     "debug": "डिबग",
     "about": "बारेमा"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "फेरि ट्रान्सक्राइब गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
       "transcribing": "ट्रान्सक्राइब गरिँदैछ...",
       "transcriptionFailed": "ट्रान्सक्रिप्सन गर्न सकिएन। रिट्राई आइकन प्रयोग गरेर फेरि ट्रान्सक्राइब गर्न सक्नुहुन्छ।"
+    },
+    "statistics": {
+      "title": "तथ्याङ्क",
+      "description": "समयअनुसार ट्रान्सक्रिप्सनको मात्रा र कार्यसम्पादन हेर्नुहोस्।",
+      "controls": {
+        "title": "मिति दायरा"
+      },
+      "range": {
+        "label": "मिति दायरा",
+        "selected": "{{range}} देखाइँदैछ",
+        "options": {
+          "today": "आज",
+          "sevenDays": "पछिल्ला 7 दिन",
+          "thirtyDays": "पछिल्ला 30 दिन",
+          "allTime": "सबै समय"
+        }
+      },
+      "summary": {
+        "title": "सारांश"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "ट्रान्सक्रिप्सनहरू",
+          "description": "टेक्स्टसहित पूरा भएका ट्रान्सक्रिप्सनहरू"
+        },
+        "words": {
+          "title": "शब्द मात्रा",
+          "average": "औसतमा प्रति ट्रान्सक्रिप्सन {{value}} शब्द"
+        },
+        "audio": {
+          "title": "अडियो मात्रा",
+          "average": "औसतमा प्रति ट्रान्सक्रिप्सन {{value}}"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "न्यूनतम",
+        "average": "औसत",
+        "maximum": "अधिकतम",
+        "samples": "{{formattedCount}} नमुनामा आधारित",
+        "unavailable": "मापन उपलब्ध छैन"
+      },
+      "units": {
+        "words": "शब्द",
+        "milliseconds": "{{value}} मि.से.",
+        "seconds": "{{value}} सेकेन्ड",
+        "secondsLong": "{{seconds}} सेकेन्ड",
+        "minutesSeconds": "{{minutes}} मिनेट {{seconds}} सेकेन्ड",
+        "hoursMinutes": "{{hours}} घण्टा {{minutes}} मिनेट",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "तथ्याङ्क लोड गरिँदैछ",
+          "description": "चयन गरिएको दायराको सारांश तयार गरिँदैछ..."
+        },
+        "empty": {
+          "title": "यो दायरामा डेटा छैन",
+          "description": "अर्को मिति दायरा छान्नुहोस् वा प्रयोग तथ्याङ्क हेर्न ट्रान्सक्राइब गर्न सुरु गर्नुहोस्।"
+        },
+        "error": {
+          "description": "तथ्याङ्क लोड गर्न सकिएन। तपाईंको ट्रान्सक्रिप्सन हिस्ट्री सुरक्षित छ।",
+          "retry": "फेरि प्रयास गर्नुहोस्"
+        }
+      },
+      "reset": {
+        "title": "तथ्याङ्क खाली गर्नुहोस्",
+        "description": "प्रयोगको कुल र कार्यसम्पादन मापन स्थायी रूपमा हटाउनुहोस्।",
+        "historyUnaffected": "ट्रान्सक्रिप्सन हिस्ट्री र रेकर्डिङहरू यथावत् रहनेछन्।",
+        "action": "तथ्याङ्क खाली गर्नुहोस्",
+        "accessibleAction": "तथ्याङ्क खाली गर्ने पुष्टि खोल्नुहोस्",
+        "dialog": {
+          "title": "सबै तथ्याङ्क खाली गर्ने?",
+          "description": "यो कार्य तथ्याङ्कमा मात्र लागू हुन्छ, ट्रान्सक्रिप्सन हिस्ट्रीमा होइन।",
+          "warning": "प्रयोगको कुल र कार्यसम्पादन मापन स्थायी रूपमा हटाइनेछ। हिस्ट्री प्रविष्टि र रेकर्डिङहरू मेटिने छैनन्।",
+          "cancel": "रद्द गर्नुहोस्",
+          "confirm": "तथ्याङ्क खाली गर्नुहोस्"
+        }
+      }
     },
     "debug": {
       "title": "डिबग",

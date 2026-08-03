@@ -864,6 +864,22 @@ async updateRecordingRetentionPeriod(period: string) : Promise<Result<null, stri
     else return { status: "error", error: e  as any };
 }
 },
+async getStatisticsSummary(range: StatisticsRange) : Promise<Result<StatisticsSummary, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_statistics_summary", { range }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async resetStatistics() : Promise<Result<number, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reset_statistics") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Checks if the Mac is a laptop by detecting battery presence.
  * 
@@ -886,10 +902,12 @@ async isLaptop() : Promise<Result<boolean, string>> {
 
 export const events = __makeEvents__<{
 historyUpdatePayload: HistoryUpdatePayload,
+statisticsUpdatedEvent: StatisticsUpdatedEvent,
 streamPhaseEvent: StreamPhaseEvent,
 streamTextEvent: StreamTextEvent
 }>({
 historyUpdatePayload: "history-update-payload",
+statisticsUpdatedEvent: "statistics-updated-event",
 streamPhaseEvent: "stream-phase-event",
 streamTextEvent: "stream-text-event"
 })
@@ -944,6 +962,7 @@ export type AvailableAccelerators = { transcribe: string[]; ort: string[]; gpu_d
 export type BindingResponse = { success: boolean; binding: ShortcutBinding | null; error: string | null }
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
 export type CustomSounds = { start: boolean; stop: boolean }
+export type DurationMetricSummary = { sample_count: number; minimum_ms: number | null; average_ms: number | null; maximum_ms: number | null }
 export type EngineType = 
 /**
  * Any GGML/GGUF model loaded through transcribe-cpp (Whisper, Parakeet,
@@ -1046,6 +1065,9 @@ uncovered_bindings: string[];
 recorder_blocked: boolean }
 export type ShortcutBinding = { id: string; name: string; description: string; default_binding: string; current_binding: string }
 export type SoundTheme = "marimba" | "pop" | "custom"
+export type StatisticsRange = { start_ms: number; end_ms: number }
+export type StatisticsSummary = { range: StatisticsRange; transcription_count: number; total_words: number; average_words: number | null; total_audio_duration_ms: number; average_audio_duration_ms: number | null; approximate_words_per_minute: number | null; transcription_latency: DurationMetricSummary; post_processing_latency: DurationMetricSummary }
+export type StatisticsUpdatedEvent = null
 /**
  * Phase of the streaming overlay card, emitted to drive its UI state.
  */

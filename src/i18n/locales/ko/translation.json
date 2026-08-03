@@ -15,6 +15,7 @@
     "advanced": "고급",
     "postProcessing": "후처리",
     "history": "히스토리",
+    "statistics": "통계",
     "debug": "디버그",
     "about": "정보"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "다시 전사에 실패했습니다. 다시 시도해주세요.",
       "transcribing": "전사 중...",
       "transcriptionFailed": "전사에 실패했습니다. 재시도 아이콘을 사용하여 다시 전사할 수 있습니다."
+    },
+    "statistics": {
+      "title": "통계",
+      "description": "시간에 따른 전사량과 성능을 확인합니다.",
+      "controls": {
+        "title": "날짜 범위"
+      },
+      "range": {
+        "label": "날짜 범위",
+        "selected": "표시 중: {{range}}",
+        "options": {
+          "today": "오늘",
+          "sevenDays": "최근 7일",
+          "thirtyDays": "최근 30일",
+          "allTime": "전체 기간"
+        }
+      },
+      "summary": {
+        "title": "요약"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "전사",
+          "description": "텍스트가 포함된 완료된 전사"
+        },
+        "words": {
+          "title": "단어 수",
+          "average": "전사당 평균 {{value}}단어"
+        },
+        "audio": {
+          "title": "오디오 분량",
+          "average": "전사당 평균 {{value}}"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "최소",
+        "average": "평균",
+        "maximum": "최대",
+        "samples": "{{formattedCount}}개 샘플 기준",
+        "unavailable": "측정값 없음"
+      },
+      "units": {
+        "words": "단어",
+        "milliseconds": "{{value}}ms",
+        "seconds": "{{value}}초",
+        "secondsLong": "{{seconds}}초",
+        "minutesSeconds": "{{minutes}}분 {{seconds}}초",
+        "hoursMinutes": "{{hours}}시간 {{minutes}}분",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "통계 불러오는 중",
+          "description": "선택한 범위의 요약을 준비하고 있습니다..."
+        },
+        "empty": {
+          "title": "이 범위에 데이터 없음",
+          "description": "다른 날짜 범위를 선택하거나 전사를 시작하면 사용 통계를 볼 수 있습니다."
+        },
+        "error": {
+          "description": "통계를 불러올 수 없습니다. 전사 히스토리에는 영향이 없습니다.",
+          "retry": "다시 시도"
+        }
+      },
+      "reset": {
+        "title": "통계 지우기",
+        "description": "사용량 합계와 성능 측정값을 영구적으로 삭제합니다.",
+        "historyUnaffected": "전사 히스토리와 녹음은 그대로 유지됩니다.",
+        "action": "통계 지우기",
+        "accessibleAction": "통계 지우기 확인 열기",
+        "dialog": {
+          "title": "모든 통계를 지우시겠습니까?",
+          "description": "이 작업은 통계에만 적용되며 전사 히스토리에는 적용되지 않습니다.",
+          "warning": "사용량 합계와 성능 측정값이 영구적으로 삭제됩니다. 히스토리 항목과 녹음은 삭제되지 않습니다.",
+          "cancel": "취소",
+          "confirm": "통계 지우기"
+        }
+      }
     },
     "debug": {
       "title": "디버그",

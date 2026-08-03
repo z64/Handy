@@ -15,6 +15,7 @@
     "advanced": "מתקדם",
     "postProcessing": "עיבוד משלים",
     "history": "היסטוריה",
+    "statistics": "סטטיסטיקה",
     "debug": "ניפוי שגיאות",
     "about": "אודות"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "תמלול מחדש נכשל. נסה שוב.",
       "transcribing": "מתמלל...",
       "transcriptionFailed": "התמלול נכשל. אפשר לתמלל מחדש באמצעות אייקון הניסיון החוזר."
+    },
+    "statistics": {
+      "title": "סטטיסטיקה",
+      "description": "סקירת היקף התמלול והביצועים לאורך זמן.",
+      "controls": {
+        "title": "טווח תאריכים"
+      },
+      "range": {
+        "label": "טווח תאריכים",
+        "selected": "מוצג: {{range}}",
+        "options": {
+          "today": "היום",
+          "sevenDays": "7 הימים האחרונים",
+          "thirtyDays": "30 הימים האחרונים",
+          "allTime": "כל התקופה"
+        }
+      },
+      "summary": {
+        "title": "סיכום"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "תמלולים",
+          "description": "תמלולים שהושלמו וכוללים טקסט"
+        },
+        "words": {
+          "title": "כמות מילים",
+          "average": "{{value}} מילים בממוצע לתמלול"
+        },
+        "audio": {
+          "title": "היקף שמע",
+          "average": "{{value}} בממוצע לתמלול"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "מינימום",
+        "average": "ממוצע",
+        "maximum": "מקסימום",
+        "samples": "מבוסס על {{formattedCount}} דגימות",
+        "unavailable": "אין מדידה זמינה"
+      },
+      "units": {
+        "words": "מילים",
+        "milliseconds": "{{value}} מ״ש",
+        "seconds": "{{value}} שנ׳",
+        "secondsLong": "{{seconds}} שנ׳",
+        "minutesSeconds": "{{minutes}} דק׳ {{seconds}} שנ׳",
+        "hoursMinutes": "{{hours}} שע׳ {{minutes}} דק׳",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "טוען סטטיסטיקה",
+          "description": "מכין את הסיכום לטווח שנבחר..."
+        },
+        "empty": {
+          "title": "אין נתונים בטווח הזה",
+          "description": "בחר טווח תאריכים אחר או התחל לתמלל כדי לראות כאן סטטיסטיקת שימוש."
+        },
+        "error": {
+          "description": "לא ניתן לטעון את הסטטיסטיקה. היסטוריית התמלול לא הושפעה.",
+          "retry": "נסה שוב"
+        }
+      },
+      "reset": {
+        "title": "ניקוי סטטיסטיקה",
+        "description": "מחיקה לצמיתות של סיכומי השימוש ומדדי הביצועים.",
+        "historyUnaffected": "היסטוריית התמלול וההקלטות יישארו ללא שינוי.",
+        "action": "נקה סטטיסטיקה",
+        "accessibleAction": "פתח אישור לניקוי הסטטיסטיקה",
+        "dialog": {
+          "title": "לנקות את כל הסטטיסטיקה?",
+          "description": "פעולה זו נוגעת לסטטיסטיקה בלבד, לא להיסטוריית התמלול.",
+          "warning": "סיכומי השימוש ומדדי הביצועים יימחקו לצמיתות. רשומות ההיסטוריה וההקלטות לא יימחקו.",
+          "cancel": "ביטול",
+          "confirm": "נקה סטטיסטיקה"
+        }
+      }
     },
     "debug": {
       "title": "ניפוי שגיאות",

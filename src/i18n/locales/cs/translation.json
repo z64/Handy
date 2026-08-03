@@ -15,6 +15,7 @@
     "advanced": "Pokročilé",
     "postProcessing": "Následné zpracování",
     "history": "Historie",
+    "statistics": "Statistiky",
     "debug": "Ladění",
     "about": "O aplikaci"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Opětovný přepis se nezdařil. Zkuste to prosím znovu.",
       "transcribing": "Přepisuji...",
       "transcriptionFailed": "Přepis selhal. Můžete zkusit přepis znovu pomocí ikony opakování."
+    },
+    "statistics": {
+      "title": "Statistiky",
+      "description": "Prohlédněte si objem a výkon přepisů v průběhu času.",
+      "controls": {
+        "title": "Časové období"
+      },
+      "range": {
+        "label": "Časové období",
+        "selected": "Zobrazeno: {{range}}",
+        "options": {
+          "today": "Dnes",
+          "sevenDays": "Posledních 7 dní",
+          "thirtyDays": "Posledních 30 dní",
+          "allTime": "Celé období"
+        }
+      },
+      "summary": {
+        "title": "Souhrn"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Přepisy",
+          "description": "Dokončené přepisy obsahující text"
+        },
+        "words": {
+          "title": "Objem slov",
+          "average": "Průměrně {{value}} slov na přepis"
+        },
+        "audio": {
+          "title": "Objem zvuku",
+          "average": "Průměrně {{value}} na přepis"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimum",
+        "average": "Průměr",
+        "maximum": "Maximum",
+        "samples": "Na základě {{formattedCount}} vzorků",
+        "unavailable": "Měření není k dispozici"
+      },
+      "units": {
+        "words": "slov",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} s",
+        "secondsLong": "{{seconds}} s",
+        "minutesSeconds": "{{minutes}} min {{seconds}} s",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Načítání statistik",
+          "description": "Připravuje se souhrn pro vybrané období..."
+        },
+        "empty": {
+          "title": "V tomto období nejsou žádná data",
+          "description": "Vyberte jiné období nebo začněte přepisovat, aby se zde zobrazily statistiky využití."
+        },
+        "error": {
+          "description": "Statistiky se nepodařilo načíst. Historie přepisů zůstala beze změny.",
+          "retry": "Zkusit znovu"
+        }
+      },
+      "reset": {
+        "title": "Vymazat statistiky",
+        "description": "Trvale odstranit souhrny využití a měření výkonu.",
+        "historyUnaffected": "Historie přepisů a nahrávky zůstanou beze změny.",
+        "action": "Vymazat statistiky",
+        "accessibleAction": "Otevřít potvrzení vymazání statistik",
+        "dialog": {
+          "title": "Vymazat všechny statistiky?",
+          "description": "Tato akce se týká pouze statistik, nikoli historie přepisů.",
+          "warning": "Souhrny využití a měření výkonu budou trvale odstraněny. Záznamy historie ani nahrávky nebudou smazány.",
+          "cancel": "Zrušit",
+          "confirm": "Vymazat statistiky"
+        }
+      }
     },
     "debug": {
       "title": "Ladění",

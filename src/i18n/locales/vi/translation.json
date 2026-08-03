@@ -15,6 +15,7 @@
     "advanced": "Nâng cao",
     "postProcessing": "Xử lý sau",
     "history": "Lịch sử",
+    "statistics": "Thống kê",
     "debug": "Gỡ lỗi",
     "about": "Giới thiệu"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Không thể phiên âm lại. Vui lòng thử lại.",
       "transcribing": "Đang phiên âm...",
       "transcriptionFailed": "Phiên âm thất bại. Bạn có thể phiên âm lại bằng biểu tượng thử lại."
+    },
+    "statistics": {
+      "title": "Thống kê",
+      "description": "Xem lại khối lượng và hiệu suất phiên âm theo thời gian.",
+      "controls": {
+        "title": "Khoảng ngày"
+      },
+      "range": {
+        "label": "Khoảng ngày",
+        "selected": "Đang hiển thị {{range}}",
+        "options": {
+          "today": "Hôm nay",
+          "sevenDays": "7 ngày qua",
+          "thirtyDays": "30 ngày qua",
+          "allTime": "Toàn bộ thời gian"
+        }
+      },
+      "summary": {
+        "title": "Tóm tắt"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Bản phiên âm",
+          "description": "Các bản phiên âm có văn bản đã hoàn tất"
+        },
+        "words": {
+          "title": "Số lượng từ",
+          "average": "Trung bình {{value}} từ mỗi bản phiên âm"
+        },
+        "audio": {
+          "title": "Lượng âm thanh",
+          "average": "Trung bình {{value}} mỗi bản phiên âm"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Tối thiểu",
+        "average": "Trung bình",
+        "maximum": "Tối đa",
+        "samples": "Dựa trên {{formattedCount}} mẫu",
+        "unavailable": "Không có số đo"
+      },
+      "units": {
+        "words": "từ",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} giây",
+        "secondsLong": "{{seconds}} giây",
+        "minutesSeconds": "{{minutes}} phút {{seconds}} giây",
+        "hoursMinutes": "{{hours}} giờ {{minutes}} phút",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Đang tải thống kê",
+          "description": "Đang chuẩn bị tóm tắt cho khoảng đã chọn..."
+        },
+        "empty": {
+          "title": "Không có dữ liệu trong khoảng này",
+          "description": "Chọn khoảng ngày khác hoặc bắt đầu phiên âm để xem thống kê sử dụng."
+        },
+        "error": {
+          "description": "Không thể tải thống kê. Lịch sử phiên âm của bạn không bị ảnh hưởng.",
+          "retry": "Thử lại"
+        }
+      },
+      "reset": {
+        "title": "Xóa thống kê",
+        "description": "Xóa vĩnh viễn tổng mức sử dụng và số đo hiệu suất.",
+        "historyUnaffected": "Lịch sử phiên âm và bản ghi sẽ không bị ảnh hưởng.",
+        "action": "Xóa thống kê",
+        "accessibleAction": "Mở xác nhận xóa thống kê",
+        "dialog": {
+          "title": "Xóa toàn bộ thống kê?",
+          "description": "Thao tác này chỉ áp dụng cho thống kê, không áp dụng cho lịch sử phiên âm.",
+          "warning": "Tổng mức sử dụng và số đo hiệu suất sẽ bị xóa vĩnh viễn. Các mục lịch sử và bản ghi sẽ không bị xóa.",
+          "cancel": "Hủy",
+          "confirm": "Xóa thống kê"
+        }
+      }
     },
     "debug": {
       "title": "Gỡ lỗi",

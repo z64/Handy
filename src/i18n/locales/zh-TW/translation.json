@@ -15,6 +15,7 @@
     "advanced": "進階",
     "postProcessing": "後處理",
     "history": "歷史紀錄",
+    "statistics": "統計",
     "debug": "偵錯",
     "about": "關於"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "重新轉錄失敗，請重試。",
       "transcribing": "轉錄中...",
       "transcriptionFailed": "轉錄失敗。您可以使用重試圖示重新轉錄。"
+    },
+    "statistics": {
+      "title": "統計",
+      "description": "檢視不同時間範圍的轉錄量與效能。",
+      "controls": {
+        "title": "日期範圍"
+      },
+      "range": {
+        "label": "日期範圍",
+        "selected": "正在顯示{{range}}",
+        "options": {
+          "today": "今天",
+          "sevenDays": "最近 7 天",
+          "thirtyDays": "最近 30 天",
+          "allTime": "所有時間"
+        }
+      },
+      "summary": {
+        "title": "摘要"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "轉錄次數",
+          "description": "已完成且包含文字的轉錄"
+        },
+        "words": {
+          "title": "字詞量",
+          "average": "每次轉錄平均 {{value}} 個字詞"
+        },
+        "audio": {
+          "title": "音訊量",
+          "average": "每次轉錄平均 {{value}}"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "最短",
+        "average": "平均",
+        "maximum": "最長",
+        "samples": "根據 {{formattedCount}} 個樣本",
+        "unavailable": "沒有測量資料"
+      },
+      "units": {
+        "words": "字詞",
+        "milliseconds": "{{value}} 毫秒",
+        "seconds": "{{value}} 秒",
+        "secondsLong": "{{seconds}} 秒",
+        "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒",
+        "hoursMinutes": "{{hours}} 小時 {{minutes}} 分",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "正在載入統計",
+          "description": "正在準備所選範圍的摘要..."
+        },
+        "empty": {
+          "title": "此範圍內沒有資料",
+          "description": "請選擇其他日期範圍或開始轉錄，以在此查看使用統計。"
+        },
+        "error": {
+          "description": "無法載入統計。您的轉錄歷史紀錄不受影響。",
+          "retry": "再試一次"
+        }
+      },
+      "reset": {
+        "title": "清除統計",
+        "description": "永久移除使用總量與效能測量資料。",
+        "historyUnaffected": "轉錄歷史紀錄與錄音不會受到影響。",
+        "action": "清除統計",
+        "accessibleAction": "開啟清除統計確認視窗",
+        "dialog": {
+          "title": "清除所有統計？",
+          "description": "此操作僅影響統計，不會影響轉錄歷史紀錄。",
+          "warning": "使用總量與效能測量資料將永久移除。歷史紀錄項目與錄音不會被刪除。",
+          "cancel": "取消",
+          "confirm": "清除統計"
+        }
+      }
     },
     "debug": {
       "title": "偵錯",

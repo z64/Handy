@@ -15,6 +15,7 @@
     "advanced": "高级",
     "postProcessing": "后处理",
     "history": "历史记录",
+    "statistics": "统计",
     "debug": "调试",
     "about": "关于"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "重新转录失败。请重试。",
       "transcribing": "转录中...",
       "transcriptionFailed": "转录失败。您可以使用重试图标重新转录。"
+    },
+    "statistics": {
+      "title": "统计",
+      "description": "查看不同时间段的转录量和性能。",
+      "controls": {
+        "title": "日期范围"
+      },
+      "range": {
+        "label": "日期范围",
+        "selected": "正在显示{{range}}",
+        "options": {
+          "today": "今天",
+          "sevenDays": "最近 7 天",
+          "thirtyDays": "最近 30 天",
+          "allTime": "全部时间"
+        }
+      },
+      "summary": {
+        "title": "摘要"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "转录次数",
+          "description": "已完成且包含文字的转录"
+        },
+        "words": {
+          "title": "字词量",
+          "average": "平均每次转录 {{value}} 个字词"
+        },
+        "audio": {
+          "title": "音频量",
+          "average": "平均每次转录 {{value}}"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "最短",
+        "average": "平均",
+        "maximum": "最长",
+        "samples": "基于 {{formattedCount}} 个样本",
+        "unavailable": "暂无测量数据"
+      },
+      "units": {
+        "words": "字词",
+        "milliseconds": "{{value}} 毫秒",
+        "seconds": "{{value}} 秒",
+        "secondsLong": "{{seconds}} 秒",
+        "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒",
+        "hoursMinutes": "{{hours}} 小时 {{minutes}} 分",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "正在加载统计",
+          "description": "正在准备所选范围的摘要..."
+        },
+        "empty": {
+          "title": "此范围内没有数据",
+          "description": "请选择其他日期范围或开始转录，以在此查看使用统计。"
+        },
+        "error": {
+          "description": "无法加载统计。您的转录历史记录不受影响。",
+          "retry": "重试"
+        }
+      },
+      "reset": {
+        "title": "清除统计",
+        "description": "永久删除使用总量和性能测量数据。",
+        "historyUnaffected": "转录历史记录和录音不会受到影响。",
+        "action": "清除统计",
+        "accessibleAction": "打开清除统计确认窗口",
+        "dialog": {
+          "title": "清除所有统计？",
+          "description": "此操作仅涉及统计，不会影响转录历史记录。",
+          "warning": "使用总量和性能测量数据将被永久删除。历史条目和录音不会被删除。",
+          "cancel": "取消",
+          "confirm": "清除统计"
+        }
+      }
     },
     "debug": {
       "title": "调试",

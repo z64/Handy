@@ -15,6 +15,7 @@
     "advanced": "Avancerat",
     "postProcessing": "Efterbearbetning",
     "history": "Historik",
+    "statistics": "Statistik",
     "debug": "Felsökning",
     "about": "Om"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Misslyckades med att transkribera igen. Försök igen.",
       "transcribing": "Transkriberar...",
       "transcriptionFailed": "Transkribering misslyckades. Du kan transkribera igen med hjälp av ikonen för nytt försök."
+    },
+    "statistics": {
+      "title": "Statistik",
+      "description": "Granska transkriptionsvolym och prestanda över tid.",
+      "controls": {
+        "title": "Datumintervall"
+      },
+      "range": {
+        "label": "Datumintervall",
+        "selected": "Visar {{range}}",
+        "options": {
+          "today": "I dag",
+          "sevenDays": "Senaste 7 dagarna",
+          "thirtyDays": "Senaste 30 dagarna",
+          "allTime": "Hela perioden"
+        }
+      },
+      "summary": {
+        "title": "Sammanfattning"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transkriptioner",
+          "description": "Slutförda transkriptioner med text"
+        },
+        "words": {
+          "title": "Ordvolym",
+          "average": "I genomsnitt {{value}} ord per transkription"
+        },
+        "audio": {
+          "title": "Ljudvolym",
+          "average": "I genomsnitt {{value}} per transkription"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimum",
+        "average": "Genomsnitt",
+        "maximum": "Maximum",
+        "samples": "Baserat på {{formattedCount}} mätningar",
+        "unavailable": "Ingen mätning tillgänglig"
+      },
+      "units": {
+        "words": "ord",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} sek",
+        "secondsLong": "{{seconds}} sek",
+        "minutesSeconds": "{{minutes}} min {{seconds}} sek",
+        "hoursMinutes": "{{hours}} tim {{minutes}} min",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Laddar statistik",
+          "description": "Förbereder sammanfattningen för det valda intervallet..."
+        },
+        "empty": {
+          "title": "Inga data i intervallet",
+          "description": "Välj ett annat datumintervall eller börja transkribera för att se användningsstatistik."
+        },
+        "error": {
+          "description": "Statistiken kunde inte läsas in. Din transkriptionshistorik påverkas inte.",
+          "retry": "Försök igen"
+        }
+      },
+      "reset": {
+        "title": "Rensa statistik",
+        "description": "Ta bort användningstotaler och prestandamätningar permanent.",
+        "historyUnaffected": "Transkriptionshistorik och inspelningar förblir orörda.",
+        "action": "Rensa statistik",
+        "accessibleAction": "Öppna bekräftelse för att rensa statistik",
+        "dialog": {
+          "title": "Rensa all statistik?",
+          "description": "Åtgärden gäller endast statistik, inte transkriptionshistorik.",
+          "warning": "Användningstotaler och prestandamätningar tas bort permanent. Historikposter och inspelningar raderas inte.",
+          "cancel": "Avbryt",
+          "confirm": "Rensa statistik"
+        }
+      }
     },
     "debug": {
       "title": "Felsökning",

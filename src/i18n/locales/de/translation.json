@@ -15,6 +15,7 @@
     "advanced": "Erweitert",
     "postProcessing": "Nachbearbeitung",
     "history": "Verlauf",
+    "statistics": "Statistiken",
     "debug": "Debug",
     "about": "Info"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Erneute Transkription fehlgeschlagen. Bitte versuche es erneut.",
       "transcribing": "Transkribiere...",
       "transcriptionFailed": "Transkription fehlgeschlagen. Du kannst über das Wiederholen-Symbol erneut transkribieren."
+    },
+    "statistics": {
+      "title": "Statistiken",
+      "description": "Transkriptionsumfang und Leistung im Zeitverlauf ansehen.",
+      "controls": {
+        "title": "Zeitraum"
+      },
+      "range": {
+        "label": "Zeitraum",
+        "selected": "Anzeige: {{range}}",
+        "options": {
+          "today": "Heute",
+          "sevenDays": "Letzte 7 Tage",
+          "thirtyDays": "Letzte 30 Tage",
+          "allTime": "Gesamter Zeitraum"
+        }
+      },
+      "summary": {
+        "title": "Übersicht"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transkriptionen",
+          "description": "Abgeschlossene Transkriptionen mit Text"
+        },
+        "words": {
+          "title": "Wortumfang",
+          "average": "Durchschnittlich {{value}} Wörter pro Transkription"
+        },
+        "audio": {
+          "title": "Audioumfang",
+          "average": "Durchschnittlich {{value}} pro Transkription"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimum",
+        "average": "Durchschnitt",
+        "maximum": "Maximum",
+        "samples": "Basierend auf {{formattedCount}} Messungen",
+        "unavailable": "Keine Messung verfügbar"
+      },
+      "units": {
+        "words": "Wörter",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} Sek.",
+        "secondsLong": "{{seconds}} Sek.",
+        "minutesSeconds": "{{minutes}} Min. {{seconds}} Sek.",
+        "hoursMinutes": "{{hours}} Std. {{minutes}} Min.",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Statistiken werden geladen",
+          "description": "Übersicht für den ausgewählten Zeitraum wird vorbereitet..."
+        },
+        "empty": {
+          "title": "Keine Daten in diesem Zeitraum",
+          "description": "Wähle einen anderen Zeitraum oder starte eine Transkription, um hier Nutzungsstatistiken zu sehen."
+        },
+        "error": {
+          "description": "Statistiken konnten nicht geladen werden. Dein Transkriptionsverlauf ist nicht betroffen.",
+          "retry": "Erneut versuchen"
+        }
+      },
+      "reset": {
+        "title": "Statistiken löschen",
+        "description": "Nutzungswerte und Leistungsmessungen dauerhaft entfernen.",
+        "historyUnaffected": "Transkriptionsverlauf und Aufnahmen bleiben unverändert.",
+        "action": "Statistiken löschen",
+        "accessibleAction": "Bestätigung zum Löschen der Statistiken öffnen",
+        "dialog": {
+          "title": "Alle Statistiken löschen?",
+          "description": "Diese Aktion betrifft nur Statistiken, nicht den Transkriptionsverlauf.",
+          "warning": "Nutzungswerte und Leistungsmessungen werden dauerhaft entfernt. Verlaufseinträge und Aufnahmen werden nicht gelöscht.",
+          "cancel": "Abbrechen",
+          "confirm": "Statistiken löschen"
+        }
+      }
     },
     "debug": {
       "title": "Debug",

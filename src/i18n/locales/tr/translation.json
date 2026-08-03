@@ -15,6 +15,7 @@
     "advanced": "Gelişmiş",
     "postProcessing": "Son İşlem",
     "history": "Geçmiş",
+    "statistics": "İstatistikler",
     "debug": "Hata Ayıklama",
     "about": "Hakkında"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Yeniden yazıya dökme başarısız oldu. Lütfen tekrar deneyin.",
       "transcribing": "Yazıya döküyor...",
       "transcriptionFailed": "Transkripsiyon başarısız oldu. Yeniden deneme simgesini kullanarak tekrar yazıya dökebilirsiniz."
+    },
+    "statistics": {
+      "title": "İstatistikler",
+      "description": "Transkripsiyon hacmini ve performansını zaman içinde inceleyin.",
+      "controls": {
+        "title": "Tarih Aralığı"
+      },
+      "range": {
+        "label": "Tarih aralığı",
+        "selected": "{{range}} gösteriliyor",
+        "options": {
+          "today": "Bugün",
+          "sevenDays": "Son 7 gün",
+          "thirtyDays": "Son 30 gün",
+          "allTime": "Tüm zamanlar"
+        }
+      },
+      "summary": {
+        "title": "Özet"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transkripsiyonlar",
+          "description": "Metin içeren tamamlanmış transkripsiyonlar"
+        },
+        "words": {
+          "title": "Kelime hacmi",
+          "average": "Transkripsiyon başına ortalama {{value}} kelime"
+        },
+        "audio": {
+          "title": "Ses hacmi",
+          "average": "Transkripsiyon başına ortalama {{value}}"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "En düşük",
+        "average": "Ortalama",
+        "maximum": "En yüksek",
+        "samples": "{{formattedCount}} örneğe göre",
+        "unavailable": "Ölçüm yok"
+      },
+      "units": {
+        "words": "kelime",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} sn",
+        "secondsLong": "{{seconds}} sn",
+        "minutesSeconds": "{{minutes}} dk {{seconds}} sn",
+        "hoursMinutes": "{{hours}} sa {{minutes}} dk",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "İstatistikler yükleniyor",
+          "description": "Seçili aralığın özeti hazırlanıyor..."
+        },
+        "empty": {
+          "title": "Bu aralıkta veri yok",
+          "description": "Başka bir tarih aralığı seçin veya kullanım istatistiklerini görmek için transkripsiyona başlayın."
+        },
+        "error": {
+          "description": "İstatistikler yüklenemedi. Transkripsiyon geçmişiniz etkilenmedi.",
+          "retry": "Tekrar dene"
+        }
+      },
+      "reset": {
+        "title": "İstatistikleri Temizle",
+        "description": "Kullanım toplamlarını ve performans ölçümlerini kalıcı olarak kaldırın.",
+        "historyUnaffected": "Transkripsiyon geçmişi ve kayıtlar değişmeden kalır.",
+        "action": "İstatistikleri temizle",
+        "accessibleAction": "İstatistikleri temizleme onayını aç",
+        "dialog": {
+          "title": "Tüm istatistikler temizlensin mi?",
+          "description": "Bu işlem yalnızca istatistikleri etkiler, transkripsiyon geçmişini etkilemez.",
+          "warning": "Kullanım toplamları ve performans ölçümleri kalıcı olarak kaldırılır. Geçmiş kayıtları ve ses kayıtları silinmez.",
+          "cancel": "İptal",
+          "confirm": "İstatistikleri temizle"
+        }
+      }
     },
     "debug": {
       "title": "Hata Ayıklama",

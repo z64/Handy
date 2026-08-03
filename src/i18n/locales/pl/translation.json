@@ -15,6 +15,7 @@
     "advanced": "Zaawansowane",
     "postProcessing": "Postproces",
     "history": "Historia",
+    "statistics": "Statystyki",
     "debug": "Debugowanie",
     "about": "O programie"
   },
@@ -438,6 +439,97 @@
       "retranscribeError": "Nie udało się ponownie transkrybować. Spróbuj ponownie.",
       "transcribing": "Transkrybuję...",
       "transcriptionFailed": "Transkrypcja nie powiodła się. Możesz transkrybować ponownie za pomocą ikony ponowienia."
+    },
+    "statistics": {
+      "title": "Statystyki",
+      "description": "Przeglądaj liczbę transkrypcji i wydajność w czasie.",
+      "controls": {
+        "title": "Zakres dat"
+      },
+      "range": {
+        "label": "Zakres dat",
+        "selected": "Wyświetlany zakres: {{range}}",
+        "options": {
+          "today": "Dzisiaj",
+          "sevenDays": "Ostatnie 7 dni",
+          "thirtyDays": "Ostatnie 30 dni",
+          "allTime": "Cały okres"
+        }
+      },
+      "summary": {
+        "title": "Podsumowanie"
+      },
+      "metrics": {
+        "transcriptions": {
+          "title": "Transkrypcje",
+          "description": "Ukończone transkrypcje zawierające tekst"
+        },
+        "words": {
+          "title": "Liczba słów",
+          "average": "Średnio {{value}} słów na transkrypcję"
+        },
+        "audio": {
+          "title": "Czas nagrań",
+          "average": "Średnio {{value}} na transkrypcję"
+        },
+        "transcription": {
+          "title": "Transcription latency",
+          "description": "Time from input stopping until the raw transcription is ready"
+        },
+        "postProcessing": {
+          "title": "Post-processing latency",
+          "description": "Time from input stopping until post-processed text is ready to paste",
+          "unavailable": "No completed post-processed samples exist in the selected range."
+        },
+        "wpm": {
+          "title": "Approximate speaking rate",
+          "description": "Estimated from transcribed words and recorded audio duration"
+        }
+      },
+      "latency": {
+        "minimum": "Minimum",
+        "average": "Średnia",
+        "maximum": "Maksimum",
+        "samples": "Na podstawie {{formattedCount}} próbek",
+        "unavailable": "Brak dostępnego pomiaru"
+      },
+      "units": {
+        "words": "słów",
+        "milliseconds": "{{value}} ms",
+        "seconds": "{{value}} s",
+        "secondsLong": "{{seconds}} s",
+        "minutesSeconds": "{{minutes}} min {{seconds}} s",
+        "hoursMinutes": "{{hours}} godz. {{minutes}} min",
+        "wpm": "WPM"
+      },
+      "states": {
+        "loading": {
+          "title": "Wczytywanie statystyk",
+          "description": "Przygotowywanie podsumowania dla wybranego zakresu..."
+        },
+        "empty": {
+          "title": "Brak danych w tym zakresie",
+          "description": "Wybierz inny zakres dat lub zacznij transkrybować, aby zobaczyć statystyki użycia."
+        },
+        "error": {
+          "description": "Nie udało się wczytać statystyk. Historia transkrypcji pozostaje bez zmian.",
+          "retry": "Spróbuj ponownie"
+        }
+      },
+      "reset": {
+        "title": "Wyczyść statystyki",
+        "description": "Trwale usuń dane o użyciu i pomiary wydajności.",
+        "historyUnaffected": "Historia transkrypcji i nagrania pozostaną bez zmian.",
+        "action": "Wyczyść statystyki",
+        "accessibleAction": "Otwórz potwierdzenie czyszczenia statystyk",
+        "dialog": {
+          "title": "Wyczyścić wszystkie statystyki?",
+          "description": "Ta czynność dotyczy tylko statystyk, a nie historii transkrypcji.",
+          "warning": "Dane o użyciu i pomiary wydajności zostaną trwale usunięte. Wpisy historii i nagrania nie zostaną usunięte.",
+          "cancel": "Anuluj",
+          "confirm": "Wyczyść statystyki"
+        }
+      }
     },
     "debug": {
       "title": "Debugowanie",
